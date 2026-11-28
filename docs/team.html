@@ -4,61 +4,95 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>工作台</title>
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#ffffff">
+<title>Workbench · 工作台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg:#0a0d13; --card:#11151d; --card-hi:#151a24; --border:#1d2430; --border-hi:#2c3546;
-    --text:#e8ecf3; --muted:#8a94a6; --faint:#5b6577; --accent:#5ea1ff; --green:#3fd68f;
-    --orange:#f0a33f; --pink:#ff6b9d; --red:#ff5c5c; --fire1:#ff8a3d; --fire2:#ff4d6d;
-    --font:'Inter',-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
-    --disp:'Space Grotesk','Inter','PingFang SC','Microsoft YaHei',sans-serif;
-  }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { background:var(--bg); color:var(--text); font-family:var(--font); -webkit-font-smoothing:antialiased; }
-  ::selection { background:rgba(94,161,255,.3); }
-  ::-webkit-scrollbar { width:10px; } ::-webkit-scrollbar-thumb { background:#232c3b; border-radius:8px; }
-  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
-  .ic { width:14px; height:14px; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none; }
 
-  header { position:sticky; top:0; z-index:50; background:rgba(10,13,19,.86);
-    backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:13px 20px; }
+  :root {
+    color-scheme: light;
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --card-hi: #fafbfd;
+    --sunk: #f3f5f9;
+    --border: #e3e6ed;
+    --border-hi: #c9d0dc;
+    --text: #151a24;
+    --muted: #556070;
+    --faint: #8a93a3;
+    --accent: #2563eb;
+    --green: #128a52;
+    --orange: #c2620a;
+    --pink: #d63c74;
+    --red: #d33a3a;
+    --xhs: #ff2442;
+    --fire1: #ff7a33;
+    --fire2: #ff3d63;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+    --shadow-hi: 0 10px 28px rgba(16,24,40,.10);
+    --font: 'Inter', -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --disp: 'Space Grotesk', 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scrollbar-color: #cfd5df var(--bg); }
+  body { background: var(--bg); color: var(--text); font-family: var(--font);
+    -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(37,99,235,.18); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #cfd5df; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: #b9c1ce; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .ic { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none; }
+  .lang { font-family: var(--disp); font-weight: 600; letter-spacing: .3px; }
+  .pf { display: inline-flex; align-items: center; justify-content: center; font-family: var(--disp);
+    font-size: 9.5px; font-weight: 700; letter-spacing: .3px; border-radius: 5px; padding: 1.5px 5px;
+    line-height: 1.3; color: #fff; flex: none; }
+  .pf.IG { background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af); }
+  .pf.XHS { background: var(--xhs); }
+
+  header { position:sticky; top:0; z-index:50; background:rgba(255,255,255,.9);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:13px 20px; }
   .hrow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; max-width:1200px; margin:0 auto; }
   .brand { display:flex; align-items:center; gap:10px; margin-right:auto; }
   .mark { width:31px; height:31px; border-radius:9px; display:grid; place-items:center;
-    background:linear-gradient(135deg,var(--fire1),var(--fire2)); box-shadow:0 4px 16px rgba(255,92,80,.35); }
+    background:linear-gradient(135deg,var(--fire1),var(--fire2)); box-shadow:0 4px 14px rgba(255,80,70,.28); }
   .mark .ic { width:17px; height:17px; color:#fff; }
   h1 { font-family:var(--disp); font-size:16.5px; font-weight:700; line-height:1.15; }
   h1 small { display:block; color:var(--faint); font-family:var(--font); font-weight:400; font-size:10.5px; }
-  .me { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer;
+  .me, .lbtn { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer;
     background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 12px;
-    transition:border-color .18s; }
-  .me:hover { border-color:var(--border-hi); }
+    transition:border-color .18s; font-family:var(--font); }
+  .me:hover, .lbtn:hover { border-color:var(--border-hi); }
   .me b { color:var(--text); }
+  .lbtn { color:var(--text); }
 
   nav { display:flex; gap:7px; max-width:1200px; margin:12px auto 0; flex-wrap:wrap; }
   .ntab { display:inline-flex; align-items:center; gap:7px; background:var(--card);
     border:1px solid var(--border); border-radius:999px; padding:7px 16px; font-size:13.5px;
     color:var(--muted); cursor:pointer; user-select:none; transition:all .18s; }
   .ntab:hover { border-color:var(--border-hi); color:var(--text); }
-  .ntab.on { color:var(--text); background:linear-gradient(135deg,rgba(255,138,61,.15),rgba(255,77,109,.15));
-    border-color:rgba(255,120,90,.45); }
+  .ntab.on { color:#b8331c; background:linear-gradient(135deg,rgba(255,122,51,.10),rgba(255,61,99,.10));
+    border-color:rgba(255,90,70,.45); }
 
   main { max-width:1200px; margin:22px auto; padding:0 20px; }
   .page { display:none; } .page.on { display:block; }
 
   .stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
   .stat { flex:1; min-width:130px; background:var(--card); border:1px solid var(--border);
-    border-radius:14px; padding:14px 16px; }
+    border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); }
   .stat .v { font-family:var(--disp); font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
   .stat .l { color:var(--faint); font-size:12px; margin-top:2px; }
+  .stat .sub { color:var(--faint); font-size:11px; margin-top:4px; display:flex; gap:8px; }
   .stat.sh .v { color:var(--orange); } .stat.dn .v { color:var(--green); } .stat.pd .v { color:var(--accent); }
 
   section { background:var(--card); border:1px solid var(--border); border-radius:16px;
-    padding:16px 18px; margin-bottom:16px; }
-  section h2 { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+    padding:16px 18px; margin-bottom:16px; box-shadow:var(--shadow); }
+  section h2 { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
   section h2 .ic { color:var(--orange); }
   section h2 small { color:var(--faint); font-weight:400; font-size:11.5px; margin-left:auto; }
   .row { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--border);
@@ -66,65 +100,61 @@
   .row .hookline { flex:1; min-width:200px; color:var(--text); overflow:hidden; text-overflow:ellipsis;
     white-space:nowrap; }
   .row .hookline small { color:var(--faint); display:block; font-size:11px; margin-top:1px; }
-  .row .who2 { color:var(--accent); text-decoration:none; font-weight:600; font-size:12px; white-space:nowrap; }
+  .row .who2 { color:var(--accent); text-decoration:none; font-weight:600; font-size:12px; white-space:nowrap;
+    max-width:160px; overflow:hidden; text-overflow:ellipsis; }
   .xb { font-family:var(--disp); font-weight:600; font-size:11px; color:var(--orange);
-    border:1px solid rgba(240,163,63,.4); background:rgba(240,163,63,.07); border-radius:99px;
+    border:1px solid rgba(194,98,10,.35); background:rgba(194,98,10,.06); border-radius:99px;
     padding:2px 8px; white-space:nowrap; }
-  .pill { display:inline-flex; align-items:center; gap:4px; background:#0c0f16; color:var(--muted);
+  .pill { display:inline-flex; align-items:center; gap:4px; background:var(--sunk); color:var(--muted);
     border:1px solid var(--border); border-radius:9px; padding:5.5px 10px; font-size:11.5px;
     cursor:pointer; text-decoration:none; font-family:var(--font); transition:all .18s; white-space:nowrap; }
   .pill .ic { width:11px; height:11px; }
-  .pill:hover { color:var(--accent); border-color:rgba(94,161,255,.5); }
-  .pill.ok:hover { color:var(--green); border-color:rgba(63,214,143,.5); }
-  .pill.bad:hover { color:var(--red); border-color:rgba(255,92,92,.5); }
+  .pill:hover { color:var(--accent); border-color:rgba(37,99,235,.45); }
+  .pill.ok:hover { color:var(--green); border-color:rgba(18,138,82,.45); }
+  .pill.bad:hover { color:var(--red); border-color:rgba(211,58,58,.45); }
   .none { color:var(--faint); font-size:13px; padding:14px 0 6px; }
 
-  .act { display:flex; gap:9px; padding:7px 0; border-top:1px solid var(--border);
-    font-size:12.5px; color:var(--muted); }
-  .act time { color:var(--faint); font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .act b { color:var(--text); font-weight:600; }
-  .act .to { color:var(--orange); }
-
   #radarWrap { height:calc(100vh - 150px); min-height:500px; border:1px solid var(--border);
-    border-radius:16px; overflow:hidden; }
+    border-radius:16px; overflow:hidden; background:var(--bg); }
   #radarWrap iframe { width:100%; height:100%; border:0; }
 
   .sop { max-width:820px; }
-  .sop h3 { font-size:15px; margin:22px 0 10px; display:flex; gap:8px; align-items:center; }
+  .sop h3 { font-size:15px; margin:4px 0 10px; display:flex; gap:8px; align-items:center; }
   .sop h3 .ic { color:var(--orange); }
   .sop ol { margin:0 0 8px 22px; color:var(--muted); font-size:13.5px; line-height:1.9; }
-  .sop ol b { color:var(--text); }
+  .sop ol b, .sop p b { color:var(--text); }
   .sop p { color:var(--muted); font-size:13px; line-height:1.7; margin-bottom:6px; }
   .sop table { border-collapse:collapse; font-size:13px; margin:8px 0; }
-  .sop td, .sop th { border:1px solid var(--border); padding:7px 14px; color:var(--muted); }
-  .sop th { color:var(--text); background:var(--card-hi); }
+  .sop td, .sop th { border:1px solid var(--border); padding:7px 14px; color:var(--muted); text-align:left; }
+  .sop th { color:var(--text); background:var(--sunk); }
+  .sop code { background:var(--sunk); border:1px solid var(--border); border-radius:5px; padding:1px 5px; font-size:12px; }
 
-  #mission { border:1px solid rgba(255,120,90,.35); border-radius:16px; padding:15px 18px;
-    margin-bottom:14px; background:linear-gradient(135deg,rgba(255,138,61,.10),rgba(255,77,109,.10)); }
+  #mission { border:1px solid rgba(255,90,70,.3); border-radius:16px; padding:15px 18px;
+    margin-bottom:14px; background:linear-gradient(135deg,rgba(255,122,51,.07),rgba(255,61,99,.07)); }
   #mission .mt { font-weight:600; font-size:14px; display:flex; gap:8px; align-items:center; }
   #mission .mt .ic { color:var(--orange); }
   #mission .md { color:var(--muted); font-size:12.5px; margin-top:5px; line-height:1.6; }
   #mission .md b { color:var(--text); font-family:var(--disp); }
-  #overlay { position:fixed; inset:0; background:rgba(6,8,12,.88); backdrop-filter:blur(6px);
+  #overlay { position:fixed; inset:0; background:rgba(20,24,33,.38); backdrop-filter:blur(6px);
     z-index:200; display:none; place-items:center; }
   #overlay.show { display:grid; }
-  .obox { background:var(--card); border:1px solid var(--border-hi); border-radius:18px;
-    padding:28px 30px; width:min(92vw,380px); }
+  .obox { background:var(--card); border:1px solid var(--border); border-radius:18px;
+    padding:28px 30px; width:min(92vw,380px); box-shadow:var(--shadow-hi); }
   .obox h2 { font-family:var(--disp); font-size:18px; margin-bottom:6px; }
   .obox p { color:var(--muted); font-size:13px; margin-bottom:16px; }
-  .obox input, .obox select { width:100%; background:#0c0f16; color:var(--text);
+  .obox input, .obox select { width:100%; background:var(--sunk); color:var(--text);
     border:1px solid var(--border); border-radius:10px; padding:10px 13px; font-size:14px;
     font-family:var(--font); margin-bottom:11px; }
-  .obox input:focus, .obox select:focus { border-color:var(--accent); outline:none; }
+  .obox input:focus, .obox select:focus { border-color:var(--accent); outline:none; background:#fff; }
   .obox button { width:100%; background:linear-gradient(135deg,var(--fire1),var(--fire2));
     color:#fff; border:0; border-radius:10px; padding:11px; font-size:14px; font-weight:600;
     font-family:var(--font); cursor:pointer; }
   .obox button:active { transform:scale(.98); }
 
   #toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(8px);
-    background:var(--card-hi); border:1px solid var(--border-hi); border-radius:11px;
+    background:var(--card); color:var(--text); border:1px solid var(--border-hi); border-radius:11px;
     padding:11px 20px; font-size:13px; display:none; z-index:300; opacity:0;
-    box-shadow:0 12px 32px rgba(0,0,0,.5); transition:opacity .2s, transform .2s; }
+    box-shadow:var(--shadow-hi); transition:opacity .2s, transform .2s; }
   #toast.show { display:block; opacity:1; transform:translateX(-50%) translateY(0); }
   @media (prefers-reduced-motion: reduce) { * { animation:none!important; transition:none!important; } }
 </style>
@@ -146,15 +176,16 @@
   <div class="hrow">
     <div class="brand">
       <div class="mark"><svg class="ic"><use href="#i-flame"/></svg></div>
-      <h1>工作台<small id="updated"></small></h1>
+      <h1><span data-i18n="title"></span><small id="updated"></small></h1>
     </div>
-    <div class="me" id="meBtn" title="点击修改身份">
-      <svg class="ic"><use href="#i-user"/></svg><span id="meLabel">未登记</span>
+    <button class="lbtn lang" id="langBtn"></button>
+    <div class="me" id="meBtn" data-i18n-title="meTip">
+      <svg class="ic"><use href="#i-user"/></svg><span id="meLabel"></span>
     </div>
   </div>
   <nav>
-    <div class="ntab on" data-p="work"><svg class="ic"><use href="#i-clock"/></svg>今日工作</div>
-    <div class="ntab" data-p="radar"><svg class="ic"><use href="#i-radar"/></svg>爆款雷达</div>
+    <div class="ntab on" data-p="work"><svg class="ic"><use href="#i-clock"/></svg><span data-i18n="navWork"></span></div>
+    <div class="ntab" data-p="radar"><svg class="ic"><use href="#i-radar"/></svg><span data-i18n="navRadar"></span></div>
     <div class="ntab" data-p="sop"><svg class="ic"><use href="#i-book"/></svg>SOP</div>
   </nav>
 </header>
@@ -162,182 +193,304 @@
   <div class="page on" id="p-work">
     <div id="mission"></div>
     <div class="stats">
-      <div class="stat pd"><div class="v" id="stPending">–</div><div class="l">未处理(待挑选)</div></div>
-      <div class="stat sh"><div class="v" id="stShoot">–</div><div class="l">拍摄中</div></div>
-      <div class="stat dn"><div class="v" id="stDone">–</div><div class="l">已处理</div></div>
+      <div class="stat pd"><div class="v" id="stPending">–</div><div class="l" data-i18n="stPend"></div><div class="sub" id="subPending"></div></div>
+      <div class="stat sh"><div class="v" id="stShoot">–</div><div class="l" data-i18n="stShoot"></div><div class="sub" id="subShoot"></div></div>
+      <div class="stat dn"><div class="v" id="stDone">–</div><div class="l" data-i18n="stDone"></div><div class="sub" id="subDone"></div></div>
     </div>
     <section id="secShoot">
-      <h2><svg class="ic"><use href="#i-video"/></svg>拍摄中队列<small>做完一条,点「完成」</small></h2>
+      <h2><svg class="ic"><use href="#i-video"/></svg><span data-i18n="secShoot"></span><small data-i18n="secShootTip"></small></h2>
       <div id="shootList"></div>
     </section>
     <section id="secPick">
-      <h2><svg class="ic"><use href="#i-flame"/></svg>本周待挑选爆款 Top 8<small>看中就点「选中拍摄」,细看去爆款雷达</small></h2>
+      <h2><svg class="ic"><use href="#i-flame"/></svg><span data-i18n="secPick"></span><small data-i18n="secPickTip"></small></h2>
       <div id="pickList"></div>
     </section>
   </div>
   <div class="page" id="p-radar"><div id="radarWrap"></div></div>
-  <div class="page sop" id="p-sop">
-    <section>
-      <h3><svg class="ic"><use href="#i-flame"/></svg>SOP-01 · Marketer 每周选题流程(周一,约30分钟)</h3>
-      <ol>
-        <li>打开<b>爆款雷达</b>,点快筛「<b>真爆款 ×2+</b>」+「<b>近7天</b>」</li>
-        <li>看「爆款热词」确认本周主题方向(热词越多的主题越优先)</li>
-        <li>挑 <b>3–5 条</b>适合改编的。标准:话题跟我们相关 / Hook 可复制 / 我们拍得出来</li>
-        <li>每条点「<b>Brief</b>」复制 → 发到拍摄群</li>
-        <li>把选中的卡片<b>拖到「拍摄中」</b></li>
-        <li>明显不适合的拖「跳过」,保持未处理越少越好</li>
-      </ol>
-    </section>
-    <section>
-      <h3><svg class="ic"><use href="#i-video"/></svg>SOP-02 · Content Creator 拍摄改编流程(每条 ≤1天)</h3>
-      <ol>
-        <li>打开工作台「<b>今日工作</b>」,看拍摄中队列,从最旧的开始</li>
-        <li>打开原帖看 <b>3 遍</b>:第1遍看整体 / 第2遍拆 Hook(前3秒为什么让人停下) / 第3遍记结构(几个镜头、什么节奏)</li>
-        <li><b>改编不照抄</b>:换成我们的案例、口吻、行业。保留结构,替换内容</li>
-        <li>拍摄 → 剪辑。<b>前3秒必须有钩子</b>,字幕开头即出</li>
-        <li>发布后回到工作台,该条点「<b>完成</b>」</li>
-      </ol>
-    </section>
-    <section>
-      <h3><svg class="ic"><use href="#i-book"/></svg>SOP-03 · 状态定义(团队统一语言)</h3>
-      <table>
-        <tr><th>状态</th><th>意思</th><th>谁负责改</th></tr>
-        <tr><td>未处理</td><td>还没人筛选过</td><td>Marketer 每周清理</td></tr>
-        <tr><td>拍摄中</td><td>已选中,正在改编/拍摄/剪辑</td><td>Marketer 选中时拖入</td></tr>
-        <tr><td>已处理</td><td>已发布或已完成改编</td><td>Creator 完成时点</td></tr>
-        <tr><td>跳过</td><td>不适合我们,不再考虑</td><td>任何人</td></tr>
-      </table>
-    </section>
-    <section>
-      <h3><svg class="ic"><use href="#i-radar"/></svg>SOP-04 · 看到「引流」标签的帖子怎么学</h3>
-      <p>带「引流」标的帖子,重点<b>不是内容,是漏斗</b>。记录三件事:</p>
-      <ol>
-        <li>留言<b>关键词</b>是什么?(例:留言「Start」)</li>
-        <li>送的<b>诱饵</b>是什么?(模板 / 课程 / 清单)</li>
-        <li>之后导去<b>哪里</b>?(DM 自动回复 → 链接 → 报名页)</li>
-      </ol>
-      <p>好的打法直接抄结构,用我们的 GHL / ManyChat 实现。</p>
-    </section>
-    <section>
-      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-05 · 竞对名单管理(发现好账号就加进来)</h3>
-      <ol>
-        <li>打开 Supabase「<b>competitors</b>」表,加一行</li>
-        <li><b>Username</b>:贴账号名或 IG <b>主页</b>链接都行(带 ?igsh= 参数没关系;不要贴帖子链接)</li>
-        <li><b>Tracker</b>:选 IG Competitors 或 AI Competitors</li>
-        <li><b>Active</b>:打勾✅ — <b>没勾不会抓</b></li>
-        <li>每周一自动生效;停止追踪 = 取消勾,不用删行</li>
-      </ol>
-      <p>加账号的标准:跟我们领域相关 / 内容有爆款相 / 值得学。发现雷达里某账号长期没爆款,把它 Active 取消,腾出额度换新的。</p>
-    </section>
-    <section>
-      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-06 · 第一次设置 & 常见问题</h3>
-      <ol>
-        <li><b>登记身份:</b>第一次打开工作台会弹「你是谁」→ 输名字、选角色。这决定你看到的任务卡和排版</li>
-        <li><b>直接改状态:</b>雷达里把卡片拖到上方分类,或用卡片下拉选。看到绿色 ✓ 就成了。<b>不需要输任何密钥</b> —— 这套系统天生只允许改状态,改不了别的数据,所以安全无需登录</li>
-      </ol>
-      <p><b>常见问题:</b></p>
-      <table>
-        <tr><th>现象</th><th>原因</th><th>解决</th></tr>
-        <tr><td>改了状态没反应 / 报错</td><td>网络断了,或页面是旧版</td><td>刷新页面(Ctrl+Shift+R)再试</td></tr>
-        <tr><td>队友改的状态我看不到</td><td>页面最多 10 分钟同步一次</td><td>刷新页面即可;自己的改动是即时的</td></tr>
-        <tr><td>网页打不开 / 数据是空的</td><td>每周自动更新那天可能还在跑</td><td>等 1 小时后再开;还不行找老板看 GitHub Actions</td></tr>
-      </table>
-      <p>状态存在云端(Supabase),换电脑、关机都不会丢,全团队实时共享。</p>
-    </section>
-  </div>
+  <div class="page sop" id="p-sop"><div id="sopBody"></div></div>
 </main>
 <div id="overlay"><div class="obox">
-  <h2>👋 你是谁?</h2>
-  <p>登记一次,方便团队知道是谁在操作。</p>
-  <input id="oName" placeholder="你的名字" maxlength="20">
+  <h2 data-i18n="oTitle"></h2>
+  <p data-i18n="oDesc"></p>
+  <input id="oName" data-i18n-ph="oName" maxlength="20">
   <select id="oRole">
-    <option value="Marketer">Marketer(选题/投放)</option>
-    <option value="Content Creator">Content Creator(拍摄/剪辑)</option>
-    <option value="Boss">Boss</option>
+    <option value="Marketer" data-i18n="rMarketer"></option>
+    <option value="Content Creator" data-i18n="rCreator"></option>
+    <option value="Boss" data-i18n="rBoss"></option>
   </select>
-  <button id="oSave">进入工作台</button>
+  <button id="oSave" data-i18n="oSave"></button>
 </div></div>
 <div id="toast"></div>
-<script id="data" type="application/json">[{"id": "DeLPIaQCW5C", "tracker": "Maa'an 竞对", "competitor": "pockymalaysia", "caption": "One last hurrah — Are you Team Pocky Kopi-O OR Team Pocky Kaya Toast? \n\nComment on this post, and you might just be the lucky ones to win our limited edition Pocky-tiam merchandise! 🤩\n\nIt’s super easy to join:\n❤️ Comment which team you’re on, and why.\n❤️ Follow @pockymalaysia\n❤️ Share this post to your story for a bonus entry!\n\nWhat are you waiting for? Comment your most creative take now! 👇🏻\n\nContest ends 9 October 2026. Good luck! \n\nT&Cs apply.\n\n#PockyMY #Pockytiam #contestmalaysia", "transcript": "", "brk": "", "tags": "PockyMY, Pockytiam, contestmalaysia", "bait": false, "type": "Carousel", "likes": 353, "comments": 428, "er": 6.29, "followers": 12414, "date": "2026-10-07", "url": "https://www.instagram.com/p/DeLPIaQCW5C/", "video": false, "ratio": 0, "score": 13.19, "status": "未处理", "x": 14.1}, {"id": "Deli71NkuEp", "tracker": "Maa'an 竞对", "competitor": "misterpotato_my", "caption": "Barang dah drop, guys 😎🔥 Limited Edition T-Shirt & Tote Bag @misterpotato_my x @hdpc.dept launching dalam canister special ✨ So stylo sambil makan Mister Potato Local Flavour Rendang, Kari Laksa, Ayam Kam Heong! 🇲🇾\n\n#ILoveMisterPotato", "transcript": "", "brk": "", "tags": "ILoveMisterPotato", "bait": false, "type": "Carousel", "likes": 511, "comments": 3, "er": 1.97, "followers": 26094, "date": "2026-10-17", "url": "https://www.instagram.com/p/Deli71NkuEp/", "video": false, "ratio": 0, "score": 1.99, "status": "未处理", "x": 4.5}, {"id": "DeijpAZGgJv", "tracker": "Maa'an 竞对", "competitor": "pockymalaysia", "caption": "Congratulations to our #Pockytiam Ultimate Showdown lucky winners! 🎊 Please DM us to collect your prize!", "transcript": "", "brk": "", "tags": "Pockytiam", "bait": false, "type": "Carousel", "likes": 70, "comments": 20, "er": 0.72, "followers": 12414, "date": "2026-10-16", "url": "https://www.instagram.com/p/DeijpAZGgJv/", "video": false, "ratio": 0, "score": 1.05, "status": "未处理", "x": 1.1}, {"id": "DeQYuKhDbV2", "tracker": "Maa'an 竞对", "competitor": "pockymalaysia", "caption": "Congratulations to our #Pockytiam Week 6 contest winners! 🎊 Please DM us to collect your prize!", "transcript": "", "brk": "", "tags": "Pockytiam", "bait": false, "type": "Carousel", "likes": 72, "comments": 18, "er": 0.72, "followers": 12414, "date": "2026-10-09", "url": "https://www.instagram.com/p/DeQYuKhDbV2/", "video": false, "ratio": 0, "score": 1.01, "status": "未处理", "x": 1.1}, {"id": "DejONXnHTj5", "tracker": "Maa'an 竞对", "competitor": "juliesbiscuits", "caption": "WIN YOUR FAVOURITE DESTINATION! ✈️🌴​\nSpend RM30 and above on selected Julie’s products for a chance to win an unforgettable getaway to your favourite destination! 🏖️✨​\n\n📅 Period: until 30 November 2026​\n\n🛒 Participating Products:​\n🥜 Julie’s Peanut 360g​\n🧀 Julie’s Cheese 336g​\n🧅 Julie’s Sour Cream Onion 280g​\n🌶️🧀 Julie’s Sweet Chilli Cheese 280g​\n\nYour dream destination could be just a purchase away!​\n\nTerms & Conditions Apply: Link in bio. \n.\n.\n.\n#JuliesBiscuits #JuliesContest #JuliesGiveaway #WinAGetaway #DreamDestination #TravelWithJulies #BuyEnterWin #JuliesPromotion #HolidayGiveaway #WinYourDreamTrip #FavouriteDestination​", "transcript": "", "brk": "", "tags": "JuliesBiscuits, JuliesContest, JuliesGiveaway, WinAGetaway, DreamDestination, TravelWithJulies, BuyEnterWin, JuliesPromotion, HolidayGiveaway, WinYourDreamTrip, FavouriteDestination", "bait": false, "type": "Image", "likes": 188, "comments": 2, "er": 0.86, "followers": 22095, "date": "2026-10-16", "url": "https://www.instagram.com/p/DejONXnHTj5/", "video": false, "ratio": 0, "score": 0.88, "status": "未处理", "x": 1.6}, {"id": "Dd_ENezn5R9", "tracker": "Maa'an 竞对", "competitor": "pockymalaysia", "caption": "Congratulations to our #Pockytiam Week 5 contest winners! 🎊 Please DM us to collect your prize!\n\nYou could be our next winner! So join our #Pockytiam contest now! 🤩 More details in the pinned contest post.", "transcript": "", "brk": "", "tags": "Pockytiam", "bait": false, "type": "Carousel", "likes": 68, "comments": 13, "er": 0.65, "followers": 12414, "date": "2026-10-02", "url": "https://www.instagram.com/p/Dd_ENezn5R9/", "video": false, "ratio": 0, "score": 0.86, "status": "未处理", "x": 0.9}, {"id": "Dfgf5hfGjtU", "tracker": "Maa'an 竞对", "competitor": "juliesbiscuits", "caption": "[JULIE’S CRACKERS RAVE IS COMING YOUR WAY] ✨ Mark your calendars because Julie’s Crackers Rave is happening on 21 & 22 November 2026 at Sunway Square, Level 1 Driveway (10am - 10pm) 🫶🏽\n\nGet ready for a weekend packed with good vibes, exciting activities, delicious bites, and plenty of fun! Here’s a little sneak peek of what’s waiting for you! 💛\n• Live DJ Lineup — Get ready to turn up the vibes and keep the energy going! \n• Sip & Spill On The Go - Ming Yue & Graeme. A little fun, a little chatter, and exciting moments you won’t want to miss!\n• 4 Crackers, 4 Recipes. Discover a whole new way to enjoy your favourite crackers with delicious inspiration!\n\nAnnnddd not to forget we have exclusive GWP and exciting vendors coming for you too! 😍\n.\n.\n.\n#Julies #JuliesBiscuits #JuliesCrackersRave #JuliesCrackers #SaveTheDate", "transcript": "", "brk": "", "tags": "Julies, JuliesBiscuits, JuliesCrackersRave, JuliesCrackers, SaveTheDate", "bait": false, "type": "Carousel", "likes": 157, "comments": 2, "er": 0.72, "followers": 22095, "date": "2026-11-09", "url": "https://www.instagram.com/p/Dfgf5hfGjtU/", "video": false, "ratio": 0, "score": 0.74, "status": "未处理", "x": 1.4}, {"id": "Df4Aavbyt0D", "tracker": "Maa'an 竞对", "competitor": "juliesbiscuits", "caption": "READY TO SIP & SPILL? ☕🎤 \nJulie’s Crackers Rave is coming soon, and we’re saving you a seat!\n\nCatch Ming Yue & Graeme at Julie’s Crackers Rave on this Saturday, 21 November, from 12pm – 2pm for Sip & Spill On The Go. Come for the chatter, stay for the laughs! \n\n🎪 Julie’s Crackers Rave\n📅 21 & 22 November 2026\n📍 Sunway Square, Level 1 Driveway\n\nSave the date, set your alarm & come for the spill! ☕\n.\n.\n.\n#Julies #JuliesBiscuits #JuliesCrackersRave #JuliesCrackers #SaveTheDate", "transcript": "We can't really hear you but this 21st of November, Graham and I sent a spill, Julie's Crackers' Ring. What you wanna do? That's right, come, prepare with your tea and we're gonna hang out and we're gonna party! You just need to set your own music.", "brk": "", "tags": "Julies, JuliesBiscuits, JuliesCrackersRave, JuliesCrackers, SaveTheDate", "bait": false, "type": "Video", "likes": 144, "comments": 4, "er": 0.67, "followers": 22095, "date": "2026-11-18", "url": "https://www.instagram.com/p/Df4Aavbyt0D/", "video": true, "ratio": 0, "score": 0.71, "status": "未处理", "x": 1.3}, {"id": "Dfyd0Bdmuzi", "tracker": "Maa'an 竞对", "competitor": "juliesbiscuits", "caption": "The secret’s out, and love is in the air. 💕​\nIntroducing Julie’s Love Letters Wafer Rolls in our all-new Lychee Rose flavour! ✨\n\nLuminous Lychee meets Velvety Rose, bringing fruity sweetness and delicate floral notes together in every crispy bite. A sweet little pairing that might just steal your heart. 🌹​\n\nReady for love at first bite? Tag someone you’d share a tub with. 💌​\n.\n.\n.\n#JuliesBiscuits #JuliesLoveLetters #LycheeRose #LoveAtFirstBite​", "transcript": "", "brk": "", "tags": "JuliesBiscuits, JuliesLoveLetters, LycheeRose, LoveAtFirstBite", "bait": false, "type": "Image", "likes": 128, "comments": 7, "er": 0.61, "followers": 22095, "date": "2026-11-16", "url": "https://www.instagram.com/p/Dfyd0Bdmuzi/", "video": false, "ratio": 0, "score": 0.67, "status": "未处理", "x": 1.2}, {"id": "DedpzdelC6k", "tracker": "Maa'an 竞对", "competitor": "misterpotato_my", "caption": "Apa ingat logo kitorang level biashe-biashe je ke? We all pun ada look international jugak, bro 😎​\n\n#ilovemisterpotato", "transcript": "Hmm... Nah, buat saya... Nah, saya tak seini... Eh, saya tak seini... Eh, eh, eh, bukannya... Oh, saya... Nah, bukannya saya chips... Aha! Saya suka! M-P! Eh, saya suka Mr. Potato!", "brk": "", "tags": "ilovemisterpotato", "bait": false, "type": "Video", "likes": 160, "comments": 4, "er": 0.63, "followers": 26094, "date": "2026-10-14", "url": "https://www.instagram.com/p/DedpzdelC6k/", "video": true, "ratio": 0, "score": 0.66, "status": "未处理", "x": 1.5}, {"id": "DfTjI4JI4eM", "tracker": "Maa'an 竞对", "competitor": "pockymalaysia", "caption": "POV: You keep spotting people carrying THIS 👀🍫\n\nA Pocky Giant Box?! Say less. 😮‍💨\n\nPacked with your usual Pocky faves, the LIMITED EDITION Pocky Baked Cheesecake, PLUS the exclusive Pocky Pals plushie charms. It’s time to get your hands on them and collect all 4 today! 🧸✨\n\nThat’s the way to #ConnectWithASmile with your Pocky crew. 😎🫶\n\n#PockyMY #ConnectWithASmile", "transcript": "Check out the next gods!!", "brk": "", "tags": "ConnectWithASmile, PockyMY", "bait": false, "type": "Video", "likes": 57, "comments": 7, "er": 0.52, "followers": 12414, "date": "2026-11-04", "url": "https://www.instagram.com/p/DfTjI4JI4eM/", "video": true, "ratio": 0, "score": 0.63, "status": "未处理", "x": 0.7}, {"id": "DfYzREhmmui", "tracker": "Maa'an 竞对", "competitor": "misterpotato_my", "caption": "Sampai bila nak gatekeep port makan korang? Share je sekarang kat post reel atau foto dan tag @misterpotato_my #iloveMP why and where is the best food spot ever! ​\n​\n14x post terpaling awesome sure menang T-Shirt Eksklusif + Beg Tote Edisi Terhad Mister Potato x HdPc!​\n​\n📅 Tempoh Peraduan KINI DILANJUTKAN \nHINGGA 12 NOVEMBER 2026 💥\n\n​Syarat-syarat:​\n* Terbuka kepada penduduk Malaysia sahaja​\n* Kedai mesti milik tempatan (bukan francais)​\n* Satu akaun, satu penyertaan​\n* Pemenang dipilih secara rawak daripada yang layak​\n* Terma & syarat penuh: linktr.ee/misterpotatomy​", "transcript": "", "brk": "", "tags": "iloveMP", "bait": false, "type": "Image", "likes": 91, "comments": 16, "er": 0.41, "followers": 26094, "date": "2026-11-06", "url": "https://www.instagram.com/p/DfYzREhmmui/", "video": false, "ratio": 0, "score": 0.53, "status": "未处理", "x": 1.2}, {"id": "DeMwg6cS9Z1", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "Bring more flavor to your Diwali celebrations with Lay’s Wavy Magic Masala, inspired by the flavors of India. Here for a limited time in select stores and on TikTok Shop.", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Image", "likes": 5944, "comments": 128, "er": 0.45, "followers": 1340004, "date": "2026-10-07", "url": "https://www.instagram.com/p/DeMwg6cS9Z1/", "video": false, "ratio": 0, "score": 0.47, "status": "未处理", "x": 9.4}, {"id": "DehVn1ql5KB", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "Is this #fantasyflavor a trick or a treat? You decide", "transcript": "", "brk": "", "tags": "fantasyflavor", "bait": false, "type": "Image", "likes": 5332, "comments": 259, "er": 0.42, "followers": 1340004, "date": "2026-10-15", "url": "https://www.instagram.com/p/DehVn1ql5KB/", "video": false, "ratio": 0, "score": 0.46, "status": "未处理", "x": 9.2}, {"id": "Df8sDhjBYZJ", "tracker": "Maa'an 竞对", "competitor": "juliesbiscuits", "caption": "Turn it up. The DJ is live and the bass is about to drop. 🔊⚡\nAshley Lau is taking over The Main Floor at Julie’s Crackers Rave on this Saturday, 21 November, from 4:30pm - 6pm. \n\n🎪 Julie’s Crackers Rave\n📅 21 & 22 November 2026\n📍 Sunway Square, Level 1 Driveway\n\nGet ready to lose yourself in the EDM remixes and feel every bass drop! 🎧\n.\n.\n.\n#Julies #JuliesBiscuits #JuliesCrackersRave #JuliesCrackers #SaveTheDate", "transcript": "Guys, Ashley Lau here. I'll be deejaying at the Julius Cracker rave this 21st November at Sunway Square Level 1 driveway 430 to 6 p.m. So I hope to see you guys", "brk": "", "tags": "Julies, JuliesBiscuits, JuliesCrackersRave, JuliesCrackers, SaveTheDate", "bait": false, "type": "Video", "likes": 91, "comments": 0, "er": 0.41, "followers": 22095, "date": "2026-11-20", "url": "https://www.instagram.com/p/Df8sDhjBYZJ/", "video": true, "ratio": 0, "score": 0.41, "status": "未处理", "x": 0.8}, {"id": "DfYe9BvjEVm", "tracker": "Maa'an 竞对", "competitor": "pockymalaysia", "caption": "ATTENTION, POCKY LOVERS! 🚨🍫 Don’t miss these 11.11 DEALS! 👀❤️\n\nScore sweet shopping deals, win exciting prizes and enjoy plenty of fun surprises at our Pocky Day Roadshow! 🎁\n\n📍 One Utama, Ground Floor, Old Wing\n📅 04 – 09 Nov 2026\n\nThese 11.11 goodies are only here for a limited time. So hurry down and join the fun! \n\n#PockyMY #ConnectWithASmile", "transcript": "", "brk": "", "tags": "PockyMY, ConnectWithASmile", "bait": false, "type": "Carousel", "likes": 44, "comments": 1, "er": 0.36, "followers": 12414, "date": "2026-11-06", "url": "https://www.instagram.com/p/DfYe9BvjEVm/", "video": false, "ratio": 0, "score": 0.38, "status": "未处理", "x": 0.4}, {"id": "De1ZSKNDsiE", "tracker": "Maa'an 竞对", "competitor": "misterpotato_my", "caption": "Ada port makan rahsia yang korang gatekeep? Okay.. Time to share, guys! 🥔​\n\nPost Reel atau foto dan tag @misterpotato_my #iloveMP kat mana dan kenapa it is the best food spot ever! ​\n​\n14x post terpaling menarik boleh bawak balik T-Shirt Eksklusif + Beg Tote Edisi Terhad Mister Potato x HdPc!​\n​\n📅 Tempoh Peraduan: 23 Okt. 2026 - 5 Nov. 2026​\n\n​Syarat-syarat:​\n• Terbuka kepada penduduk Malaysia sahaja​\n• Kedai mesti milik tempatan (bukan francais)​\n• Satu akaun, satu penyertaan​\n• Pemenang dipilih secara rawak daripada yang layak​\n• Terma & syarat penuh: linktr.ee/misterpotatomy​\n\n​", "transcript": "", "brk": "", "tags": "iloveMP", "bait": false, "type": "Carousel", "likes": 63, "comments": 10, "er": 0.28, "followers": 26094, "date": "2026-10-23", "url": "https://www.instagram.com/p/De1ZSKNDsiE/", "video": false, "ratio": 0, "score": 0.36, "status": "未处理", "x": 0.8}, {"id": "DgKPRUERakP", "tracker": "Maa'an 竞对", "competitor": "juliesbiscuits", "caption": "Episode 1: Diving Adventure at Tenggol Island ​\nThe journey begins! Join @bakizainal as he sets sail to Tenggol Island for an exciting underwater adventure. And along for the ride? His favourite diving companion, Julie’s Biscuits!​\n​\nIf you’re prone to seasickness, remember to have something light in your stomach, such as Oat 25 Chocolate Hazelnut, before taking your seasickness medication (following the medication instructions).​\n​\nStay tuned for the next episode as we uncover more of Tenggol Island’s underwater wonders! 🐠​\n​\n📍 Tenggol Coral Beach Resort\n.\n.\n.\n#JuliesBiscuits #Cressi1946 #JuliesOat25ChocolateHazelnut #DeepDiveLightBites #TenggolCoralBeachResort", "transcript": "Good morning everybody, we are going to... KINGOL! It's 7am. Now it's 8am in the morning. We departed KL at 5.30pm. Kimmahahaha. Stay tuned. Go! Be diving! Hi Goran! You all! You all! You all, right? You said you want to go to the Dengol, right? Because there's another problem, you all are a boy, right? You all know that I have to copy this boy, right? He has what? Rice! Rice! Rice with rice! Rice with rice! Rice with rice! Okay, Chok! Who here has sick problem? Hands up! Me! Have you had your medicine? Not yet! Not yet! Before you have your medicine, you have to wash your face first. If you want to get up early because you have a toilet, you have to have your medicine. Before you have your medicine, you have to wash your face first. Welcome to Dengol! Thank you for watching!", "brk": "", "tags": "JuliesBiscuits, Cressi1946, JuliesOat25ChocolateHazelnut, DeepDiveLightBites, TenggolCoralBeachResort", "bait": false, "type": "Video", "likes": 51, "comments": 6, "er": 0.26, "followers": 22095, "date": "2026-11-25", "url": "https://www.instagram.com/p/DgKPRUERakP/", "video": true, "ratio": 0, "score": 0.31, "status": "未处理", "x": 0.6}, {"id": "Dfv1icTGrmX", "tracker": "Maa'an 竞对", "competitor": "juliesbiscuits", "caption": "Keeping a sweet little secret….​\nWe’re keeping the lid on this love story… for now. 😉​\n\nAny guesses what’s rolling your way? ​\nTell us what you think is hiding inside! 👇​\n.\n.\n.\n#JuliesBiscuits #JuliesLoveLetters #JuliesLoveLettersWaferRolls #ComingSoon ​", "transcript": "", "brk": "", "tags": "JuliesBiscuits, JuliesLoveLetters, JuliesLoveLettersWaferRolls, ComingSoon", "bait": false, "type": "Image", "likes": 53, "comments": 5, "er": 0.26, "followers": 22095, "date": "2026-11-15", "url": "https://www.instagram.com/p/Dfv1icTGrmX/", "video": false, "ratio": 0, "score": 0.31, "status": "未处理", "x": 0.6}, {"id": "DeMY7VwDCdQ", "tracker": "Maa'an 竞对", "competitor": "misterpotato_my", "caption": "Abam nak lupakan cerita lama, nak bukak buku baru. Bagi support sikit kat komen sebelum drama ni menjadi-jadi 👏 😃\n\nNak tau ke mana Abam lepas ni.. standby.​ Next episode we go JAM PJ! 💥", "transcript": "這次是最後一次我決定改過自身Dixie…去哪裡?小子去一個新的地方大哥,你想去哪裡?你以為自己在拍戲嗎?不好意思…去…", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 72, "comments": 2, "er": 0.28, "followers": 26094, "date": "2026-10-07", "url": "https://www.instagram.com/p/DeMY7VwDCdQ/", "video": true, "ratio": 0, "score": 0.3, "status": "未处理", "x": 0.7}, {"id": "DgHxbNqs27i", "tracker": "Maa'an 竞对", "competitor": "juliesbiscuits", "caption": "Andddd that’s a WRAP!!!!​\n\nWhat a weekend it has been! From the good vibes and banging beats to the delicious bites, exciting activities, and unforgettable moments, Julie’s Crackers Rave was truly one for the books! 🥳🎧🧀​\n\nA HUGE thank you to everyone who came through, danced with us, snacked with us, and made this event extra special! 💛 ​\n.\n.\n.\n#Julies #JuliesBiscuits #JuliesCrackersRave #JuliesCrackers #CrackersRave ​\n\n​", "transcript": "", "brk": "", "tags": "Julies, JuliesBiscuits, JuliesCrackersRave, JuliesCrackers, CrackersRave", "bait": false, "type": "Video", "likes": 52, "comments": 2, "er": 0.24, "followers": 22095, "date": "2026-11-24", "url": "https://www.instagram.com/p/DgHxbNqs27i/", "video": true, "ratio": 0, "score": 0.26, "status": "未处理", "x": 0.5}, {"id": "DgF3g2mF2R4", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "The great debate continues… which Lay’s Fantasy Flavor are you bringing to your Thanksgiving get together?", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Carousel", "likes": 3228, "comments": 92, "er": 0.25, "followers": 1340004, "date": "2026-11-23", "url": "https://www.instagram.com/p/DgF3g2mF2R4/", "video": false, "ratio": 0, "score": 0.26, "status": "未处理", "x": 5.2}, {"id": "Des7QxLAWgJ", "tracker": "Maa'an 竞对", "competitor": "misterpotato_my", "caption": "Collab padu kombo street style dan flavour lokal Rendang, Curry Laksa & Ayam Kam Heong ✨💥 Better go grab cepat dekat @hdpc.dept online atau physical store. Ni barang limited edition dah nak habis, Abam dapat dah.. Huhu! ✨\n\n#ILoveMisterPotato", "transcript": "Caught. Nextitos chatter in din. Ha ha. Just go off and get money.", "brk": "", "tags": "ILoveMisterPotato", "bait": false, "type": "Video", "likes": 55, "comments": 0, "er": 0.21, "followers": 26094, "date": "2026-10-20", "url": "https://www.instagram.com/p/Des7QxLAWgJ/", "video": true, "ratio": 0, "score": 0.21, "status": "未处理", "x": 0.5}, {"id": "De9x3gYmhwW", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "The holidays just got a whole lot tastier 🎄✨\n\nIntroducing three limited-time flavors: \n🦃 Lay’s Roasted Holiday Turkey 🧀 Lay’s Cheddar Scalloped-Style Potatoes\n🥓 Lay’s Maple Bacon\n\nAnd the fun doesn’t stop there. Scan the QR code on your bag for a chance to score festive prizes!\n\nNO PURCHASE OR PAYMENT NECESSARY TO ENTER OR WIN. A PURCHASE WILL NOT INCREASE YOUR CHANCES OF WINNING. Open to legal U.S. residents of the 50 US/DC, 18 or older (19 or older in AL & NE) with valid US driver’s license or government issued photo ID. Void where prohibited. Promotion begins 10/26/26 at 12:00:00 p.m. ET & ends 12/27/26 at 11:59:59 p.m. ET. To play without making a purchase, visit HappyHoli-Lays.com & complete the online form to request a free Code. Code will be emailed. Code requests must be received by 11:59:59 pm ET on 12/27/26. Limit 1 free code request per day. Limit 1 entry per person per day. Subject to full Official Rules: HappyHoli-Lays.com. Sponsor: Frito-Lay, Inc., 7701 Legacy Drive, Plan", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Image", "likes": 1935, "comments": 73, "er": 0.15, "followers": 1340004, "date": "2026-10-26", "url": "https://www.instagram.com/p/De9x3gYmhwW/", "video": false, "ratio": 0, "score": 0.16, "status": "未处理", "x": 3.2}, {"id": "DfsHkzhlyAM", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "Which are you picking? Let us know in the comments 👇 \n\nFor a limited time only, scan the QR code on the bag for a chance to win custom Lay’s Bowls and other festive prizes ✨ \n\nNO PURCHASE OR PAYMENT NECESSARY TO ENTER OR WIN. A PURCHASE WILL NOT INCREASE YOUR CHANCES OF WINNING. Open to legal U.S. residents of the 50 US/DC, 18 or older (19 or older in AL & NE) with valid US driver’s license or government issued photo ID. Void where prohibited. Promotion begins 10/26/26 at 12:00:00 p.m. ET & ends 12/27/26 at 11:59:59 p.m. ET. To play without making a purchase, visit HappyHoli-Lays.com & complete the online form to request a free Code. Code will be emailed. Code requests must be received by 11:59:59 pm ET on 12/27/26. Limit 1 free code request per day. Limit 1 entry per person per day. Subject to full Official Rules: HappyHoli-Lays.com. Sponsor: Frito-Lay, Inc., 7701 Legacy Drive, Plano, TX 75024. A participant cannot participate solely by scanning code on advertising materials.\nAll trad", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Carousel", "likes": 1277, "comments": 107, "er": 0.1, "followers": 1340004, "date": "2026-11-13", "url": "https://www.instagram.com/p/DfsHkzhlyAM/", "video": false, "ratio": 0, "score": 0.12, "status": "未处理", "x": 2.4}, {"id": "DfFR91wlOTI", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "Lay’s is great for any season ✨ Try our three limited-time flavors: Lay’s Roasted Holiday Turkey, Lay’s Maple Bacon, and Lay’s Cheddar Scalloped Style Potatoes. Then scan the QR code on your bag for a chance to win festive prizes! 🎁\n\nNO PURCHASE OR PAYMENT NECESSARY TO ENTER OR WIN. A PURCHASE WILL NOT INCREASE YOUR CHANCES OF WINNING. Open to legal U.S. residents of the 50 US/DC, 18 or older (19 or older in AL & NE) with valid US driver’s license or government issued photo ID. Void where prohibited. Promotion begins 10/26/26 at 12:00:00 p.m. ET & ends 12/27/26 at 11:59:59 p.m. ET. To play without making a purchase, visit HappyHoli-Lays.com & complete the online form to request a free Code. Code will be emailed. Code requests must be received by 11:59:59 pm ET on 12/27/26. Limit 1 free code request per day. Limit 1 entry per person per day. Subject to full Official Rules: HappyHoli-Lays.com. Sponsor: Frito-Lay, Inc., 7701 Legacy Drive, Plano, TX 75024. A participant cannot participate ", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Carousel", "likes": 813, "comments": 26, "er": 0.06, "followers": 1340004, "date": "2026-10-29", "url": "https://www.instagram.com/p/DfFR91wlOTI/", "video": false, "ratio": 0, "score": 0.07, "status": "未处理", "x": 1.4}, {"id": "Dd6tup0l2Ci", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "Swipe to accept", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Carousel", "likes": 600, "comments": 48, "er": 0.05, "followers": 1340004, "date": "2026-09-30", "url": "https://www.instagram.com/p/Dd6tup0l2Ci/", "video": false, "ratio": 0, "score": 0.06, "status": "未处理", "x": 1.2}, {"id": "DeR4Sj3jBGR", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "Mini so we call them char-cutie bags", "transcript": "It's a charcuterie board in a bag. Why? These eyes are bugging. You like to pop. That's where you're thinking. It doesn't hurt.", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 644, "comments": 32, "er": 0.05, "followers": 1340004, "date": "2026-10-09", "url": "https://www.instagram.com/p/DeR4Sj3jBGR/", "video": true, "ratio": 0, "score": 0.06, "status": "未处理", "x": 1.2}, {"id": "DfCm6dVSdBF", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "The holidays are serving up something extra delicious🎄✨\n\nIntroducing three limited-time flavors: \n🦃 Lay’s Roasted Holiday Turkey 🧀 Lay’s Cheddar Scalloped Style Potatoes\n🥓 Lay’s Maple Bacon\n\nGrab them for a limited time, then scan the QR code on your bag for a chance to score festive prizes!\n\nNO PURCHASE OR PAYMENT NECESSARY TO ENTER OR WIN. A PURCHASE WILL NOT INCREASE YOUR CHANCES OF WINNING. Open to legal U.S. residents of the 50 US/DC, 18 or older (19 or older in AL & NE) with valid US driver’s license or government issued photo ID. Void where prohibited. Promotion begins 10/26/26 at 12:00:00 p.m. ET & ends 12/27/26 at 11:59:59 p.m. ET. To play without making a purchase, visit HappyHoli-Lays.com & complete the online form to request a free Code. Code will be emailed. Code requests must be received by 11:59:59 pm ET on 12/27/26. Limit 1 free code request per day. Limit 1 entry per person per day. Subject to full Official Rules: HappyHoli-Lays.com. Sponsor: Frito-Lay, Inc., 7701 Lega", "transcript": "K whatnot!", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 461, "comments": 22, "er": 0.04, "followers": 1340004, "date": "2026-10-28", "url": "https://www.instagram.com/p/DfCm6dVSdBF/", "video": true, "ratio": 0, "score": 0.04, "status": "未处理", "x": 0.8}, {"id": "DfcqRcBCjK0", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "Snacks that stand out ✨", "transcript": "Thanks for watching guys!", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 432, "comments": 18, "er": 0.03, "followers": 1340004, "date": "2026-11-07", "url": "https://www.instagram.com/p/DfcqRcBCjK0/", "video": true, "ratio": 0, "score": 0.04, "status": "未处理", "x": 0.8}, {"id": "DgIbt3TuWko", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "This is your sign to scallop your scalloped potatoes\n\nFor a limited time only, scan the QR code on the bag for a chance to win this custom Lay’s Le Creuset and other festive prizes✨ \n\nNO PURCHASE OR PAYMENT NECESSARY TO ENTER OR WIN. A PURCHASE WILL NOT INCREASE YOUR CHANCES OF WINNING. Open to legal U.S. residents of the 50 US/DC, 18 or older (19 or older in AL & NE) with valid US driver’s license or government issued photo ID. Void where prohibited. Promotion begins 10/26/26 at 12:00:00 p.m. ET & ends 12/27/26 at 11:59:59 p.m. ET. To play without making a purchase, visit HappyHoli-Lays.com & complete the online form to request a free Code. Code will be emailed. Code requests must be received by 11:59:59 pm ET on 12/27/26. Limit 1 free code request per day. Limit 1 entry per person per day. Subject to full Official Rules: HappyHoli-Lays.com. Sponsor: Frito-Lay, Inc., 7701 Legacy Drive, Plano, TX 75024. A participant cannot participate solely by scanning code on advertising materials.\n", "transcript": "You know what would be better than Lay's limited edition cheddar scallop style potatoes flavor twice scallop potatoes and lecressé Cheddar sauce Taste test you", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 355, "comments": 18, "er": 0.03, "followers": 1340004, "date": "2026-11-24", "url": "https://www.instagram.com/p/DgIbt3TuWko/", "video": true, "ratio": 0, "score": 0.03, "status": "未处理", "x": 0.6}, {"id": "Dej56jpkjob", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "Couldn’t decide if the art or the food looked better. Guess it’s a draw ✍️", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 365, "comments": 17, "er": 0.03, "followers": 1340004, "date": "2026-10-16", "url": "https://www.instagram.com/p/Dej56jpkjob/", "video": true, "ratio": 0, "score": 0.03, "status": "未处理", "x": 0.6}, {"id": "Dd1jiiEjLb2", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "FALL in love with these crunchy caramel apple donuts 🫶", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 348, "comments": 35, "er": 0.03, "followers": 1340052, "date": "2026-09-28", "url": "https://www.instagram.com/p/Dd1jiiEjLb2/", "video": true, "ratio": 0, "score": 0.03, "status": "未处理", "x": 0.6}, {"id": "DeuNB3TjnCL", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "Nothing scarier than a party without Lay’s", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 281, "comments": 23, "er": 0.02, "followers": 1340004, "date": "2026-10-20", "url": "https://www.instagram.com/p/DeuNB3TjnCL/", "video": true, "ratio": 0, "score": 0.03, "status": "未处理", "x": 0.6}, {"id": "DfIP7eoEWV0", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "One of us has to change", "transcript": "dia.", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 267, "comments": 26, "er": 0.02, "followers": 1340004, "date": "2026-10-30", "url": "https://www.instagram.com/p/DfIP7eoEWV0/", "video": true, "ratio": 0, "score": 0.03, "status": "未处理", "x": 0.6}, {"id": "DeKl7PYjFt9", "tracker": "Maa'an 竞对", "competitor": "lays", "caption": "She just gets me 🤩", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Image", "likes": 260, "comments": 19, "er": 0.02, "followers": 1340004, "date": "2026-10-06", "url": "https://www.instagram.com/p/DeKl7PYjFt9/", "video": false, "ratio": 0, "score": 0.02, "status": "未处理", "x": 0.4}]</script>
+<script id="data" type="application/json">[{"id": "DeLPIaQCW5C", "plat": "IG", "competitor": "pockymalaysia", "author": "https://www.instagram.com/pockymalaysia/", "caption": "One last hurrah — Are you Team Pocky Kopi-O OR Team Pocky Kaya Toast? \n\nComment on this post, and you might just be the lucky ones to win our limited edition Pocky-tiam merchandise! 🤩\n\nIt’s super easy to join:\n❤️ Comment which team you’re on, and why.\n❤️ Follow @pockymalaysia\n❤️ Share this post to your story for a bonus entry!\n\nWhat are you waiting for? Comment your most creative take now! 👇🏻\n\nContest ends 9 October 2026. Good luck! \n\nT&Cs apply.\n\n#PockyMY #Pockytiam #contestmalaysia", "transcript": "", "brk": "", "tags": "PockyMY, Pockytiam, contestmalaysia", "bait": false, "type": "Carousel", "likes": 353, "comments": 428, "collects": 0, "shares": 0, "er": 6.29, "followers": 12414, "date": "2026-10-07", "url": "https://www.instagram.com/p/DeLPIaQCW5C/", "thumb": "", "video": false, "score": 13.19, "status": "未处理", "x": 14.1}, {"id": "Deli71NkuEp", "plat": "IG", "competitor": "misterpotato_my", "author": "https://www.instagram.com/misterpotato_my/", "caption": "Barang dah drop, guys 😎🔥 Limited Edition T-Shirt & Tote Bag @misterpotato_my x @hdpc.dept launching dalam canister special ✨ So stylo sambil makan Mister Potato Local Flavour Rendang, Kari Laksa, Ayam Kam Heong! 🇲🇾\n\n#ILoveMisterPotato", "transcript": "", "brk": "", "tags": "ILoveMisterPotato", "bait": false, "type": "Carousel", "likes": 511, "comments": 3, "collects": 0, "shares": 0, "er": 1.97, "followers": 26094, "date": "2026-10-17", "url": "https://www.instagram.com/p/Deli71NkuEp/", "thumb": "", "video": false, "score": 1.99, "status": "未处理", "x": 4.5}, {"id": "DeijpAZGgJv", "plat": "IG", "competitor": "pockymalaysia", "author": "https://www.instagram.com/pockymalaysia/", "caption": "Congratulations to our #Pockytiam Ultimate Showdown lucky winners! 🎊 Please DM us to collect your prize!", "transcript": "", "brk": "", "tags": "Pockytiam", "bait": false, "type": "Carousel", "likes": 70, "comments": 20, "collects": 0, "shares": 0, "er": 0.72, "followers": 12414, "date": "2026-10-16", "url": "https://www.instagram.com/p/DeijpAZGgJv/", "thumb": "", "video": false, "score": 1.05, "status": "未处理", "x": 1.1}, {"id": "DeQYuKhDbV2", "plat": "IG", "competitor": "pockymalaysia", "author": "https://www.instagram.com/pockymalaysia/", "caption": "Congratulations to our #Pockytiam Week 6 contest winners! 🎊 Please DM us to collect your prize!", "transcript": "", "brk": "", "tags": "Pockytiam", "bait": false, "type": "Carousel", "likes": 72, "comments": 18, "collects": 0, "shares": 0, "er": 0.72, "followers": 12414, "date": "2026-10-09", "url": "https://www.instagram.com/p/DeQYuKhDbV2/", "thumb": "", "video": false, "score": 1.01, "status": "未处理", "x": 1.1}, {"id": "DejONXnHTj5", "plat": "IG", "competitor": "juliesbiscuits", "author": "https://www.instagram.com/juliesbiscuits/", "caption": "WIN YOUR FAVOURITE DESTINATION! ✈️🌴​\nSpend RM30 and above on selected Julie’s products for a chance to win an unforgettable getaway to your favourite destination! 🏖️✨​\n\n📅 Period: until 30 November 2026​\n\n🛒 Participating Products:​\n🥜 Julie’s Peanut 360g​\n🧀 Julie’s Cheese 336g​\n🧅 Julie’s Sour Cream Onion 280g​\n🌶️🧀 Julie’s Sweet Chilli Cheese 280g​\n\nYour dream destination could be just a purchase away!​\n\nTerms & Conditions Apply: Link in bio. \n.\n.\n.\n#JuliesBiscuits #JuliesContest #JuliesGiveaway #WinAGetaway #DreamDestination #TravelWithJulies #BuyEnterWin #JuliesPromotion #HolidayGiveaway #WinYourDreamTrip #FavouriteDestination​", "transcript": "", "brk": "", "tags": "JuliesBiscuits, JuliesContest, JuliesGiveaway, WinAGetaway, DreamDestination, TravelWithJulies, BuyEnterWin, JuliesPromotion, HolidayGiveaway, WinYourDreamTrip, FavouriteDestination", "bait": false, "type": "Image", "likes": 188, "comments": 2, "collects": 0, "shares": 0, "er": 0.86, "followers": 22095, "date": "2026-10-16", "url": "https://www.instagram.com/p/DejONXnHTj5/", "thumb": "", "video": false, "score": 0.88, "status": "未处理", "x": 1.6}, {"id": "Dd_ENezn5R9", "plat": "IG", "competitor": "pockymalaysia", "author": "https://www.instagram.com/pockymalaysia/", "caption": "Congratulations to our #Pockytiam Week 5 contest winners! 🎊 Please DM us to collect your prize!\n\nYou could be our next winner! So join our #Pockytiam contest now! 🤩 More details in the pinned contest post.", "transcript": "", "brk": "", "tags": "Pockytiam", "bait": false, "type": "Carousel", "likes": 68, "comments": 13, "collects": 0, "shares": 0, "er": 0.65, "followers": 12414, "date": "2026-10-02", "url": "https://www.instagram.com/p/Dd_ENezn5R9/", "thumb": "", "video": false, "score": 0.86, "status": "未处理", "x": 0.9}, {"id": "Dfgf5hfGjtU", "plat": "IG", "competitor": "juliesbiscuits", "author": "https://www.instagram.com/juliesbiscuits/", "caption": "[JULIE’S CRACKERS RAVE IS COMING YOUR WAY] ✨ Mark your calendars because Julie’s Crackers Rave is happening on 21 & 22 November 2026 at Sunway Square, Level 1 Driveway (10am - 10pm) 🫶🏽\n\nGet ready for a weekend packed with good vibes, exciting activities, delicious bites, and plenty of fun! Here’s a little sneak peek of what’s waiting for you! 💛\n• Live DJ Lineup — Get ready to turn up the vibes and keep the energy going! \n• Sip & Spill On The Go - Ming Yue & Graeme. A little fun, a little chatter, and exciting moments you won’t want to miss!\n• 4 Crackers, 4 Recipes. Discover a whole new way to enjoy your favourite crackers with delicious inspiration!\n\nAnnnddd not to forget we have exclusive GWP and exciting vendors coming for you too! 😍\n.\n.\n.\n#Julies #JuliesBiscuits #JuliesCrackersRave #JuliesCrackers #SaveTheDate", "transcript": "", "brk": "", "tags": "Julies, JuliesBiscuits, JuliesCrackersRave, JuliesCrackers, SaveTheDate", "bait": false, "type": "Carousel", "likes": 157, "comments": 2, "collects": 0, "shares": 0, "er": 0.72, "followers": 22095, "date": "2026-11-09", "url": "https://www.instagram.com/p/Dfgf5hfGjtU/", "thumb": "", "video": false, "score": 0.74, "status": "未处理", "x": 1.4}, {"id": "Df4Aavbyt0D", "plat": "IG", "competitor": "juliesbiscuits", "author": "https://www.instagram.com/juliesbiscuits/", "caption": "READY TO SIP & SPILL? ☕🎤 \nJulie’s Crackers Rave is coming soon, and we’re saving you a seat!\n\nCatch Ming Yue & Graeme at Julie’s Crackers Rave on this Saturday, 21 November, from 12pm – 2pm for Sip & Spill On The Go. Come for the chatter, stay for the laughs! \n\n🎪 Julie’s Crackers Rave\n📅 21 & 22 November 2026\n📍 Sunway Square, Level 1 Driveway\n\nSave the date, set your alarm & come for the spill! ☕\n.\n.\n.\n#Julies #JuliesBiscuits #JuliesCrackersRave #JuliesCrackers #SaveTheDate", "transcript": "We can't really hear you but this 21st of November, Graham and I sent a spill, Julie's Crackers' Ring. What you wanna do? That's right, come, prepare with your tea and we're gonna hang out and we're gonna party! You just need to set your own music.", "brk": "", "tags": "Julies, JuliesBiscuits, JuliesCrackersRave, JuliesCrackers, SaveTheDate", "bait": false, "type": "Video", "likes": 144, "comments": 4, "collects": 0, "shares": 0, "er": 0.67, "followers": 22095, "date": "2026-11-18", "url": "https://www.instagram.com/p/Df4Aavbyt0D/", "thumb": "", "video": true, "score": 0.71, "status": "未处理", "x": 1.3}, {"id": "Dfyd0Bdmuzi", "plat": "IG", "competitor": "juliesbiscuits", "author": "https://www.instagram.com/juliesbiscuits/", "caption": "The secret’s out, and love is in the air. 💕​\nIntroducing Julie’s Love Letters Wafer Rolls in our all-new Lychee Rose flavour! ✨\n\nLuminous Lychee meets Velvety Rose, bringing fruity sweetness and delicate floral notes together in every crispy bite. A sweet little pairing that might just steal your heart. 🌹​\n\nReady for love at first bite? Tag someone you’d share a tub with. 💌​\n.\n.\n.\n#JuliesBiscuits #JuliesLoveLetters #LycheeRose #LoveAtFirstBite​", "transcript": "", "brk": "", "tags": "JuliesBiscuits, JuliesLoveLetters, LycheeRose, LoveAtFirstBite", "bait": false, "type": "Image", "likes": 128, "comments": 7, "collects": 0, "shares": 0, "er": 0.61, "followers": 22095, "date": "2026-11-16", "url": "https://www.instagram.com/p/Dfyd0Bdmuzi/", "thumb": "", "video": false, "score": 0.67, "status": "未处理", "x": 1.2}, {"id": "DedpzdelC6k", "plat": "IG", "competitor": "misterpotato_my", "author": "https://www.instagram.com/misterpotato_my/", "caption": "Apa ingat logo kitorang level biashe-biashe je ke? We all pun ada look international jugak, bro 😎​\n\n#ilovemisterpotato", "transcript": "Hmm... Nah, buat saya... Nah, saya tak seini... Eh, saya tak seini... Eh, eh, eh, bukannya... Oh, saya... Nah, bukannya saya chips... Aha! Saya suka! M-P! Eh, saya suka Mr. Potato!", "brk": "", "tags": "ilovemisterpotato", "bait": false, "type": "Video", "likes": 160, "comments": 4, "collects": 0, "shares": 0, "er": 0.63, "followers": 26094, "date": "2026-10-14", "url": "https://www.instagram.com/p/DedpzdelC6k/", "thumb": "", "video": true, "score": 0.66, "status": "未处理", "x": 1.5}, {"id": "DfTjI4JI4eM", "plat": "IG", "competitor": "pockymalaysia", "author": "https://www.instagram.com/pockymalaysia/", "caption": "POV: You keep spotting people carrying THIS 👀🍫\n\nA Pocky Giant Box?! Say less. 😮‍💨\n\nPacked with your usual Pocky faves, the LIMITED EDITION Pocky Baked Cheesecake, PLUS the exclusive Pocky Pals plushie charms. It’s time to get your hands on them and collect all 4 today! 🧸✨\n\nThat’s the way to #ConnectWithASmile with your Pocky crew. 😎🫶\n\n#PockyMY #ConnectWithASmile", "transcript": "Check out the next gods!!", "brk": "", "tags": "ConnectWithASmile, PockyMY", "bait": false, "type": "Video", "likes": 57, "comments": 7, "collects": 0, "shares": 0, "er": 0.52, "followers": 12414, "date": "2026-11-04", "url": "https://www.instagram.com/p/DfTjI4JI4eM/", "thumb": "", "video": true, "score": 0.63, "status": "未处理", "x": 0.7}, {"id": "DfYzREhmmui", "plat": "IG", "competitor": "misterpotato_my", "author": "https://www.instagram.com/misterpotato_my/", "caption": "Sampai bila nak gatekeep port makan korang? Share je sekarang kat post reel atau foto dan tag @misterpotato_my #iloveMP why and where is the best food spot ever! ​\n​\n14x post terpaling awesome sure menang T-Shirt Eksklusif + Beg Tote Edisi Terhad Mister Potato x HdPc!​\n​\n📅 Tempoh Peraduan KINI DILANJUTKAN \nHINGGA 12 NOVEMBER 2026 💥\n\n​Syarat-syarat:​\n* Terbuka kepada penduduk Malaysia sahaja​\n* Kedai mesti milik tempatan (bukan francais)​\n* Satu akaun, satu penyertaan​\n* Pemenang dipilih secara rawak daripada yang layak​\n* Terma & syarat penuh: linktr.ee/misterpotatomy​", "transcript": "", "brk": "", "tags": "iloveMP", "bait": false, "type": "Image", "likes": 91, "comments": 16, "collects": 0, "shares": 0, "er": 0.41, "followers": 26094, "date": "2026-11-06", "url": "https://www.instagram.com/p/DfYzREhmmui/", "thumb": "", "video": false, "score": 0.53, "status": "未处理", "x": 1.2}, {"id": "DeMwg6cS9Z1", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "Bring more flavor to your Diwali celebrations with Lay’s Wavy Magic Masala, inspired by the flavors of India. Here for a limited time in select stores and on TikTok Shop.", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Image", "likes": 5944, "comments": 128, "collects": 0, "shares": 0, "er": 0.45, "followers": 1340004, "date": "2026-10-07", "url": "https://www.instagram.com/p/DeMwg6cS9Z1/", "thumb": "", "video": false, "score": 0.47, "status": "未处理", "x": 9.4}, {"id": "DehVn1ql5KB", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "Is this #fantasyflavor a trick or a treat? You decide", "transcript": "", "brk": "", "tags": "fantasyflavor", "bait": false, "type": "Image", "likes": 5332, "comments": 259, "collects": 0, "shares": 0, "er": 0.42, "followers": 1340004, "date": "2026-10-15", "url": "https://www.instagram.com/p/DehVn1ql5KB/", "thumb": "", "video": false, "score": 0.46, "status": "未处理", "x": 9.2}, {"id": "Df8sDhjBYZJ", "plat": "IG", "competitor": "juliesbiscuits", "author": "https://www.instagram.com/juliesbiscuits/", "caption": "Turn it up. The DJ is live and the bass is about to drop. 🔊⚡\nAshley Lau is taking over The Main Floor at Julie’s Crackers Rave on this Saturday, 21 November, from 4:30pm - 6pm. \n\n🎪 Julie’s Crackers Rave\n📅 21 & 22 November 2026\n📍 Sunway Square, Level 1 Driveway\n\nGet ready to lose yourself in the EDM remixes and feel every bass drop! 🎧\n.\n.\n.\n#Julies #JuliesBiscuits #JuliesCrackersRave #JuliesCrackers #SaveTheDate", "transcript": "Guys, Ashley Lau here. I'll be deejaying at the Julius Cracker rave this 21st November at Sunway Square Level 1 driveway 430 to 6 p.m. So I hope to see you guys", "brk": "", "tags": "Julies, JuliesBiscuits, JuliesCrackersRave, JuliesCrackers, SaveTheDate", "bait": false, "type": "Video", "likes": 91, "comments": 0, "collects": 0, "shares": 0, "er": 0.41, "followers": 22095, "date": "2026-11-20", "url": "https://www.instagram.com/p/Df8sDhjBYZJ/", "thumb": "", "video": true, "score": 0.41, "status": "未处理", "x": 0.8}, {"id": "DfYe9BvjEVm", "plat": "IG", "competitor": "pockymalaysia", "author": "https://www.instagram.com/pockymalaysia/", "caption": "ATTENTION, POCKY LOVERS! 🚨🍫 Don’t miss these 11.11 DEALS! 👀❤️\n\nScore sweet shopping deals, win exciting prizes and enjoy plenty of fun surprises at our Pocky Day Roadshow! 🎁\n\n📍 One Utama, Ground Floor, Old Wing\n📅 04 – 09 Nov 2026\n\nThese 11.11 goodies are only here for a limited time. So hurry down and join the fun! \n\n#PockyMY #ConnectWithASmile", "transcript": "", "brk": "", "tags": "PockyMY, ConnectWithASmile", "bait": false, "type": "Carousel", "likes": 44, "comments": 1, "collects": 0, "shares": 0, "er": 0.36, "followers": 12414, "date": "2026-11-06", "url": "https://www.instagram.com/p/DfYe9BvjEVm/", "thumb": "", "video": false, "score": 0.38, "status": "未处理", "x": 0.4}, {"id": "De1ZSKNDsiE", "plat": "IG", "competitor": "misterpotato_my", "author": "https://www.instagram.com/misterpotato_my/", "caption": "Ada port makan rahsia yang korang gatekeep? Okay.. Time to share, guys! 🥔​\n\nPost Reel atau foto dan tag @misterpotato_my #iloveMP kat mana dan kenapa it is the best food spot ever! ​\n​\n14x post terpaling menarik boleh bawak balik T-Shirt Eksklusif + Beg Tote Edisi Terhad Mister Potato x HdPc!​\n​\n📅 Tempoh Peraduan: 23 Okt. 2026 - 5 Nov. 2026​\n\n​Syarat-syarat:​\n• Terbuka kepada penduduk Malaysia sahaja​\n• Kedai mesti milik tempatan (bukan francais)​\n• Satu akaun, satu penyertaan​\n• Pemenang dipilih secara rawak daripada yang layak​\n• Terma & syarat penuh: linktr.ee/misterpotatomy​\n\n​", "transcript": "", "brk": "", "tags": "iloveMP", "bait": false, "type": "Carousel", "likes": 63, "comments": 10, "collects": 0, "shares": 0, "er": 0.28, "followers": 26094, "date": "2026-10-23", "url": "https://www.instagram.com/p/De1ZSKNDsiE/", "thumb": "", "video": false, "score": 0.36, "status": "未处理", "x": 0.8}, {"id": "DgKPRUERakP", "plat": "IG", "competitor": "juliesbiscuits", "author": "https://www.instagram.com/juliesbiscuits/", "caption": "Episode 1: Diving Adventure at Tenggol Island ​\nThe journey begins! Join @bakizainal as he sets sail to Tenggol Island for an exciting underwater adventure. And along for the ride? His favourite diving companion, Julie’s Biscuits!​\n​\nIf you’re prone to seasickness, remember to have something light in your stomach, such as Oat 25 Chocolate Hazelnut, before taking your seasickness medication (following the medication instructions).​\n​\nStay tuned for the next episode as we uncover more of Tenggol Island’s underwater wonders! 🐠​\n​\n📍 Tenggol Coral Beach Resort\n.\n.\n.\n#JuliesBiscuits #Cressi1946 #JuliesOat25ChocolateHazelnut #DeepDiveLightBites #TenggolCoralBeachResort", "transcript": "Good morning everybody, we are going to... KINGOL! It's 7am. Now it's 8am in the morning. We departed KL at 5.30pm. Kimmahahaha. Stay tuned. Go! Be diving! Hi Goran! You all! You all! You all, right? You said you want to go to the Dengol, right? Because there's another problem, you all are a boy, right? You all know that I have to copy this boy, right? He has what? Rice! Rice! Rice with rice! Rice with rice! Rice with rice! Okay, Chok! Who here has sick problem? Hands up! Me! Have you had your medicine? Not yet! Not yet! Before you have your medicine, you have to wash your face first. If you want to get up early because you have a toilet, you have to have your medicine. Before you have your medicine, you have to wash your face first. Welcome to Dengol! Thank you for watching!", "brk": "", "tags": "JuliesBiscuits, Cressi1946, JuliesOat25ChocolateHazelnut, DeepDiveLightBites, TenggolCoralBeachResort", "bait": false, "type": "Video", "likes": 51, "comments": 6, "collects": 0, "shares": 0, "er": 0.26, "followers": 22095, "date": "2026-11-25", "url": "https://www.instagram.com/p/DgKPRUERakP/", "thumb": "", "video": true, "score": 0.31, "status": "未处理", "x": 0.6}, {"id": "Dfv1icTGrmX", "plat": "IG", "competitor": "juliesbiscuits", "author": "https://www.instagram.com/juliesbiscuits/", "caption": "Keeping a sweet little secret….​\nWe’re keeping the lid on this love story… for now. 😉​\n\nAny guesses what’s rolling your way? ​\nTell us what you think is hiding inside! 👇​\n.\n.\n.\n#JuliesBiscuits #JuliesLoveLetters #JuliesLoveLettersWaferRolls #ComingSoon ​", "transcript": "", "brk": "", "tags": "JuliesBiscuits, JuliesLoveLetters, JuliesLoveLettersWaferRolls, ComingSoon", "bait": false, "type": "Image", "likes": 53, "comments": 5, "collects": 0, "shares": 0, "er": 0.26, "followers": 22095, "date": "2026-11-15", "url": "https://www.instagram.com/p/Dfv1icTGrmX/", "thumb": "", "video": false, "score": 0.31, "status": "未处理", "x": 0.6}, {"id": "DeMY7VwDCdQ", "plat": "IG", "competitor": "misterpotato_my", "author": "https://www.instagram.com/misterpotato_my/", "caption": "Abam nak lupakan cerita lama, nak bukak buku baru. Bagi support sikit kat komen sebelum drama ni menjadi-jadi 👏 😃\n\nNak tau ke mana Abam lepas ni.. standby.​ Next episode we go JAM PJ! 💥", "transcript": "這次是最後一次我決定改過自身Dixie…去哪裡?小子去一個新的地方大哥,你想去哪裡?你以為自己在拍戲嗎?不好意思…去…", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 72, "comments": 2, "collects": 0, "shares": 0, "er": 0.28, "followers": 26094, "date": "2026-10-07", "url": "https://www.instagram.com/p/DeMY7VwDCdQ/", "thumb": "", "video": true, "score": 0.3, "status": "未处理", "x": 0.7}, {"id": "DgHxbNqs27i", "plat": "IG", "competitor": "juliesbiscuits", "author": "https://www.instagram.com/juliesbiscuits/", "caption": "Andddd that’s a WRAP!!!!​\n\nWhat a weekend it has been! From the good vibes and banging beats to the delicious bites, exciting activities, and unforgettable moments, Julie’s Crackers Rave was truly one for the books! 🥳🎧🧀​\n\nA HUGE thank you to everyone who came through, danced with us, snacked with us, and made this event extra special! 💛 ​\n.\n.\n.\n#Julies #JuliesBiscuits #JuliesCrackersRave #JuliesCrackers #CrackersRave ​\n\n​", "transcript": "", "brk": "", "tags": "Julies, JuliesBiscuits, JuliesCrackersRave, JuliesCrackers, CrackersRave", "bait": false, "type": "Video", "likes": 52, "comments": 2, "collects": 0, "shares": 0, "er": 0.24, "followers": 22095, "date": "2026-11-24", "url": "https://www.instagram.com/p/DgHxbNqs27i/", "thumb": "", "video": true, "score": 0.26, "status": "未处理", "x": 0.5}, {"id": "DgF3g2mF2R4", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "The great debate continues… which Lay’s Fantasy Flavor are you bringing to your Thanksgiving get together?", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Carousel", "likes": 3228, "comments": 92, "collects": 0, "shares": 0, "er": 0.25, "followers": 1340004, "date": "2026-11-23", "url": "https://www.instagram.com/p/DgF3g2mF2R4/", "thumb": "", "video": false, "score": 0.26, "status": "未处理", "x": 5.2}, {"id": "Des7QxLAWgJ", "plat": "IG", "competitor": "misterpotato_my", "author": "https://www.instagram.com/misterpotato_my/", "caption": "Collab padu kombo street style dan flavour lokal Rendang, Curry Laksa & Ayam Kam Heong ✨💥 Better go grab cepat dekat @hdpc.dept online atau physical store. Ni barang limited edition dah nak habis, Abam dapat dah.. Huhu! ✨\n\n#ILoveMisterPotato", "transcript": "Caught. Nextitos chatter in din. Ha ha. Just go off and get money.", "brk": "", "tags": "ILoveMisterPotato", "bait": false, "type": "Video", "likes": 55, "comments": 0, "collects": 0, "shares": 0, "er": 0.21, "followers": 26094, "date": "2026-10-20", "url": "https://www.instagram.com/p/Des7QxLAWgJ/", "thumb": "", "video": true, "score": 0.21, "status": "未处理", "x": 0.5}, {"id": "De9x3gYmhwW", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "The holidays just got a whole lot tastier 🎄✨\n\nIntroducing three limited-time flavors: \n🦃 Lay’s Roasted Holiday Turkey 🧀 Lay’s Cheddar Scalloped-Style Potatoes\n🥓 Lay’s Maple Bacon\n\nAnd the fun doesn’t stop there. Scan the QR code on your bag for a chance to score festive prizes!\n\nNO PURCHASE OR PAYMENT NECESSARY TO ENTER OR WIN. A PURCHASE WILL NOT INCREASE YOUR CHANCES OF WINNING. Open to legal U.S. residents of the 50 US/DC, 18 or older (19 or older in AL & NE) with valid US driver’s license or government issued photo ID. Void where prohibited. Promotion begins 10/26/26 at 12:00:00 p.m. ET & ends 12/27/26 at 11:59:59 p.m. ET. To play without making a purchase, visit HappyHoli-Lays.com & complete the online form to request a free Code. Code will be emailed. Code requests must be received by 11:59:59 pm ET on 12/27/26. Limit 1 free code request per day. Limit 1 entry per person per day. Subject to full Official Rules: HappyHoli-Lays.com. Sponsor: Frito-Lay, Inc., 7701 Legacy Drive, Plan", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Image", "likes": 1935, "comments": 73, "collects": 0, "shares": 0, "er": 0.15, "followers": 1340004, "date": "2026-10-26", "url": "https://www.instagram.com/p/De9x3gYmhwW/", "thumb": "", "video": false, "score": 0.16, "status": "未处理", "x": 3.2}, {"id": "DfsHkzhlyAM", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "Which are you picking? Let us know in the comments 👇 \n\nFor a limited time only, scan the QR code on the bag for a chance to win custom Lay’s Bowls and other festive prizes ✨ \n\nNO PURCHASE OR PAYMENT NECESSARY TO ENTER OR WIN. A PURCHASE WILL NOT INCREASE YOUR CHANCES OF WINNING. Open to legal U.S. residents of the 50 US/DC, 18 or older (19 or older in AL & NE) with valid US driver’s license or government issued photo ID. Void where prohibited. Promotion begins 10/26/26 at 12:00:00 p.m. ET & ends 12/27/26 at 11:59:59 p.m. ET. To play without making a purchase, visit HappyHoli-Lays.com & complete the online form to request a free Code. Code will be emailed. Code requests must be received by 11:59:59 pm ET on 12/27/26. Limit 1 free code request per day. Limit 1 entry per person per day. Subject to full Official Rules: HappyHoli-Lays.com. Sponsor: Frito-Lay, Inc., 7701 Legacy Drive, Plano, TX 75024. A participant cannot participate solely by scanning code on advertising materials.\nAll trad", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Carousel", "likes": 1277, "comments": 107, "collects": 0, "shares": 0, "er": 0.1, "followers": 1340004, "date": "2026-11-13", "url": "https://www.instagram.com/p/DfsHkzhlyAM/", "thumb": "", "video": false, "score": 0.12, "status": "未处理", "x": 2.4}, {"id": "DfFR91wlOTI", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "Lay’s is great for any season ✨ Try our three limited-time flavors: Lay’s Roasted Holiday Turkey, Lay’s Maple Bacon, and Lay’s Cheddar Scalloped Style Potatoes. Then scan the QR code on your bag for a chance to win festive prizes! 🎁\n\nNO PURCHASE OR PAYMENT NECESSARY TO ENTER OR WIN. A PURCHASE WILL NOT INCREASE YOUR CHANCES OF WINNING. Open to legal U.S. residents of the 50 US/DC, 18 or older (19 or older in AL & NE) with valid US driver’s license or government issued photo ID. Void where prohibited. Promotion begins 10/26/26 at 12:00:00 p.m. ET & ends 12/27/26 at 11:59:59 p.m. ET. To play without making a purchase, visit HappyHoli-Lays.com & complete the online form to request a free Code. Code will be emailed. Code requests must be received by 11:59:59 pm ET on 12/27/26. Limit 1 free code request per day. Limit 1 entry per person per day. Subject to full Official Rules: HappyHoli-Lays.com. Sponsor: Frito-Lay, Inc., 7701 Legacy Drive, Plano, TX 75024. A participant cannot participate ", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Carousel", "likes": 813, "comments": 26, "collects": 0, "shares": 0, "er": 0.06, "followers": 1340004, "date": "2026-10-29", "url": "https://www.instagram.com/p/DfFR91wlOTI/", "thumb": "", "video": false, "score": 0.07, "status": "未处理", "x": 1.4}, {"id": "Dd6tup0l2Ci", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "Swipe to accept", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Carousel", "likes": 600, "comments": 48, "collects": 0, "shares": 0, "er": 0.05, "followers": 1340004, "date": "2026-09-30", "url": "https://www.instagram.com/p/Dd6tup0l2Ci/", "thumb": "", "video": false, "score": 0.06, "status": "未处理", "x": 1.2}, {"id": "DeR4Sj3jBGR", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "Mini so we call them char-cutie bags", "transcript": "It's a charcuterie board in a bag. Why? These eyes are bugging. You like to pop. That's where you're thinking. It doesn't hurt.", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 644, "comments": 32, "collects": 0, "shares": 0, "er": 0.05, "followers": 1340004, "date": "2026-10-09", "url": "https://www.instagram.com/p/DeR4Sj3jBGR/", "thumb": "", "video": true, "score": 0.06, "status": "未处理", "x": 1.2}, {"id": "DfCm6dVSdBF", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "The holidays are serving up something extra delicious🎄✨\n\nIntroducing three limited-time flavors: \n🦃 Lay’s Roasted Holiday Turkey 🧀 Lay’s Cheddar Scalloped Style Potatoes\n🥓 Lay’s Maple Bacon\n\nGrab them for a limited time, then scan the QR code on your bag for a chance to score festive prizes!\n\nNO PURCHASE OR PAYMENT NECESSARY TO ENTER OR WIN. A PURCHASE WILL NOT INCREASE YOUR CHANCES OF WINNING. Open to legal U.S. residents of the 50 US/DC, 18 or older (19 or older in AL & NE) with valid US driver’s license or government issued photo ID. Void where prohibited. Promotion begins 10/26/26 at 12:00:00 p.m. ET & ends 12/27/26 at 11:59:59 p.m. ET. To play without making a purchase, visit HappyHoli-Lays.com & complete the online form to request a free Code. Code will be emailed. Code requests must be received by 11:59:59 pm ET on 12/27/26. Limit 1 free code request per day. Limit 1 entry per person per day. Subject to full Official Rules: HappyHoli-Lays.com. Sponsor: Frito-Lay, Inc., 7701 Lega", "transcript": "K whatnot!", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 461, "comments": 22, "collects": 0, "shares": 0, "er": 0.04, "followers": 1340004, "date": "2026-10-28", "url": "https://www.instagram.com/p/DfCm6dVSdBF/", "thumb": "", "video": true, "score": 0.04, "status": "未处理", "x": 0.8}, {"id": "DfcqRcBCjK0", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "Snacks that stand out ✨", "transcript": "Thanks for watching guys!", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 432, "comments": 18, "collects": 0, "shares": 0, "er": 0.03, "followers": 1340004, "date": "2026-11-07", "url": "https://www.instagram.com/p/DfcqRcBCjK0/", "thumb": "", "video": true, "score": 0.04, "status": "未处理", "x": 0.8}, {"id": "DgIbt3TuWko", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "This is your sign to scallop your scalloped potatoes\n\nFor a limited time only, scan the QR code on the bag for a chance to win this custom Lay’s Le Creuset and other festive prizes✨ \n\nNO PURCHASE OR PAYMENT NECESSARY TO ENTER OR WIN. A PURCHASE WILL NOT INCREASE YOUR CHANCES OF WINNING. Open to legal U.S. residents of the 50 US/DC, 18 or older (19 or older in AL & NE) with valid US driver’s license or government issued photo ID. Void where prohibited. Promotion begins 10/26/26 at 12:00:00 p.m. ET & ends 12/27/26 at 11:59:59 p.m. ET. To play without making a purchase, visit HappyHoli-Lays.com & complete the online form to request a free Code. Code will be emailed. Code requests must be received by 11:59:59 pm ET on 12/27/26. Limit 1 free code request per day. Limit 1 entry per person per day. Subject to full Official Rules: HappyHoli-Lays.com. Sponsor: Frito-Lay, Inc., 7701 Legacy Drive, Plano, TX 75024. A participant cannot participate solely by scanning code on advertising materials.\n", "transcript": "You know what would be better than Lay's limited edition cheddar scallop style potatoes flavor twice scallop potatoes and lecressé Cheddar sauce Taste test you", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 355, "comments": 18, "collects": 0, "shares": 0, "er": 0.03, "followers": 1340004, "date": "2026-11-24", "url": "https://www.instagram.com/p/DgIbt3TuWko/", "thumb": "", "video": true, "score": 0.03, "status": "未处理", "x": 0.6}, {"id": "Dej56jpkjob", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "Couldn’t decide if the art or the food looked better. Guess it’s a draw ✍️", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 365, "comments": 17, "collects": 0, "shares": 0, "er": 0.03, "followers": 1340004, "date": "2026-10-16", "url": "https://www.instagram.com/p/Dej56jpkjob/", "thumb": "", "video": true, "score": 0.03, "status": "未处理", "x": 0.6}, {"id": "Dd1jiiEjLb2", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "FALL in love with these crunchy caramel apple donuts 🫶", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 348, "comments": 35, "collects": 0, "shares": 0, "er": 0.03, "followers": 1340052, "date": "2026-09-28", "url": "https://www.instagram.com/p/Dd1jiiEjLb2/", "thumb": "", "video": true, "score": 0.03, "status": "未处理", "x": 0.6}, {"id": "DeuNB3TjnCL", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "Nothing scarier than a party without Lay’s", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 281, "comments": 23, "collects": 0, "shares": 0, "er": 0.02, "followers": 1340004, "date": "2026-10-20", "url": "https://www.instagram.com/p/DeuNB3TjnCL/", "thumb": "", "video": true, "score": 0.03, "status": "未处理", "x": 0.6}, {"id": "DfIP7eoEWV0", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "One of us has to change", "transcript": "dia.", "brk": "", "tags": "", "bait": false, "type": "Video", "likes": 267, "comments": 26, "collects": 0, "shares": 0, "er": 0.02, "followers": 1340004, "date": "2026-10-30", "url": "https://www.instagram.com/p/DfIP7eoEWV0/", "thumb": "", "video": true, "score": 0.03, "status": "未处理", "x": 0.6}, {"id": "DeKl7PYjFt9", "plat": "IG", "competitor": "lays", "author": "https://www.instagram.com/lays/", "caption": "She just gets me 🤩", "transcript": "", "brk": "", "tags": "", "bait": false, "type": "Image", "likes": 260, "comments": 19, "collects": 0, "shares": 0, "er": 0.02, "followers": 1340004, "date": "2026-10-06", "url": "https://www.instagram.com/p/DeKl7PYjFt9/", "thumb": "", "video": false, "score": 0.02, "status": "未处理", "x": 0.4}]</script>
 <script>
+
+const I18N = {
+  zh: {
+    langBtn: 'EN', langTip: 'Switch to English',
+    plat_IG: 'Instagram', plat_XHS: '小红书', platShort_IG: 'IG', platShort_XHS: '小红书',
+    st_未处理: '未处理', st_拍摄中: '拍摄中', st_已处理: '已处理', st_跳过: '跳过',
+    search_ph: '搜文案 / hashtag / 账号', allPlat: '全部平台', allComp: '全部账号',
+    sort_x: '按 爆款倍数 (vs 自家平均)', sort_score: '按 Viral Score', sort_er: '按 互动率',
+    sort_comments: '按 评论数', sort_likes: '按 点赞数', sort_collects: '按 收藏数 (小红书)', sort_date: '按 最新日期',
+    videoOnly: '只看视频', team: '工作台', all: '全部', quick: '快筛',
+    p_px: '真爆款 ×2+', p_pn: '近7天', p_ph: '黑马', p_pb: '引流帖', trends: '爆款热词',
+    empty: '没有符合条件的帖子', more: '载入更多',
+    footer: '数据来源 Supabase · {sync}自动更新 · 状态更改即时同步全团队 · IG 视频由 Instagram 官方 embed 播放 · 小红书点封面打开原帖',
+    updated: '更新于 {t}', today: '今天', daysAgo: '{n}天前',
+    bNew: '新帖', bHorse: '黑马', bBait: '引流', baitTip: '「留言XX」引流打法 — 评论被引流放大,漏斗设计值得学',
+    hidden: '隐藏', dragTip: '拖到上方 tab 即可归类', status: '状态',
+    copyCap: '文案', copyCapTip: '复制完整文案', mic: '口播', micTip: '复制视频口播逐字稿',
+    briefTip: '复制拍摄 Brief(数据+Hook+文案+口播稿)', openTip: '打开原帖', openXhs: '在小红书打开',
+    tLikes: '点赞', tComments: '评论', tCollects: '收藏', tShares: '分享', tFollowers: '粉丝',
+    tScore: 'Viral Score', tX: '是自家平均热度的多少倍', tEr: '互动率',
+    aiTitle: '💡 AI 拆解', moved: '✓ {c} 已移到「{s}」', failUpd: '更新失败: ', badKey: ' — 密钥无效?',
+    copiedCap: '✓ 文案已复制', copiedMic: '✓ 口播稿已复制', copiedBrief: '✓ Brief 已复制,可直接发给拍摄/剪辑',
+    bfRef: '🎬 爆款参考', bfAvg: '(自家平均 ×{x})', bfAi: '——— AI 拆解 ———', bfTr: '——— 口播稿 ———', bfCap: '——— 完整文案 ———',
+    bfPlat: '平台',
+  },
+  en: {
+    langBtn: '中文', langTip: '切换到中文',
+    plat_IG: 'Instagram', plat_XHS: 'Xiaohongshu', platShort_IG: 'IG', platShort_XHS: 'XHS',
+    st_未处理: 'To review', st_拍摄中: 'In production', st_已处理: 'Done', st_跳过: 'Skipped',
+    search_ph: 'Search caption / hashtag / account', allPlat: 'All platforms', allComp: 'All accounts',
+    sort_x: 'Sort: viral multiple (vs own avg)', sort_score: 'Sort: Viral Score', sort_er: 'Sort: engagement rate',
+    sort_comments: 'Sort: comments', sort_likes: 'Sort: likes', sort_collects: 'Sort: saves (Xiaohongshu)', sort_date: 'Sort: newest',
+    videoOnly: 'Videos only', team: 'Workbench', all: 'All', quick: 'Quick filters',
+    p_px: 'True viral ×2+', p_pn: 'Last 7 days', p_ph: 'Dark horse', p_pb: 'Lead-gen posts', trends: 'Viral hashtags',
+    empty: 'No posts match these filters', more: 'Load more',
+    footer: 'Data from Supabase · auto-updated {sync} · status changes sync to the whole team instantly · IG videos play via the official Instagram embed · click a Xiaohongshu cover to open the note',
+    updated: 'Updated {t}', today: 'today', daysAgo: '{n}d ago',
+    bNew: 'New', bHorse: 'Dark horse', bBait: 'Lead-gen', baitTip: '"Comment X" lead-gen play — comments are amplified by the funnel; study the funnel design',
+    hidden: 'hidden', dragTip: 'Drag onto a tab above to file it', status: 'Status',
+    copyCap: 'Caption', copyCapTip: 'Copy full caption', mic: 'Script', micTip: 'Copy the video voice-over transcript',
+    briefTip: 'Copy shoot brief (stats + hook + caption + script)', openTip: 'Open original post', openXhs: 'Open on Xiaohongshu',
+    tLikes: 'Likes', tComments: 'Comments', tCollects: 'Saves', tShares: 'Shares', tFollowers: 'Followers',
+    tScore: 'Viral Score', tX: 'How many times the account\'s own average', tEr: 'Engagement rate',
+    aiTitle: '💡 AI breakdown', moved: '✓ {c} moved to "{s}"', failUpd: 'Update failed: ', badKey: ' — invalid key?',
+    copiedCap: '✓ Caption copied', copiedMic: '✓ Script copied', copiedBrief: '✓ Brief copied — send it straight to your shoot/edit team',
+    bfRef: '🎬 Viral reference', bfAvg: ' (own avg ×{x})', bfAi: '——— AI breakdown ———', bfTr: '——— Script ———', bfCap: '——— Full caption ———',
+    bfPlat: 'Platform',
+  }
+};
+let LANG = (() => {
+  try { const s = localStorage.getItem('lang'); if (s === 'en' || s === 'zh') return s; } catch (e) {}
+  return /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+})();
+const t = (k, vars) => {
+  let s = (I18N[LANG] && I18N[LANG][k] !== undefined) ? I18N[LANG][k] : (I18N.zh[k] !== undefined ? I18N.zh[k] : k);
+  if (vars) Object.keys(vars).forEach(v => { s = s.split('{' + v + '}').join(vars[v]); });
+  return s;
+};
+const stLabel = s => t('st_' + s);
+// AI breakdown is written in Chinese; in English mode translate its four line labels
+const AI_LABELS = [['Hook类型', 'Hook type'], ['结构', 'Structure'], ['为什么火', 'Why it worked'], ['改编角度', 'Adaptation angle']];
+const aiText = s => LANG === 'en' ? AI_LABELS.reduce((a, [zh, en]) => a.split(zh + ':').join(en + ':').split(zh + '\uff1a').join(en + ': '), s) : s;
+function applyStatic() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  const lb = document.getElementById('langBtn');
+  if (lb) { lb.textContent = t('langBtn'); lb.title = t('langTip'); }
+}
+function setLang(l) {
+  LANG = l;
+  try { localStorage.setItem('lang', l); } catch (e) {}
+  applyStatic();
+  if (typeof onLang === 'function') onLang();
+}
+
+Object.assign(I18N.zh, {
+  title: '工作台', meTip: '点击修改身份', unreg: '未登记', navWork: '今日工作', navRadar: '爆款雷达',
+  updated: '数据更新于 {t}', stPend: '未处理(待挑选)', stShoot: '拍摄中', stDone: '已处理',
+  secShoot: '拍摄中队列', secShootTip: '做完一条,点「完成」',
+  secPick: '本周待挑选爆款 Top 8', secPickTip: '看中就点「选中拍摄」,细看去爆款雷达',
+  oTitle: '👋 你是谁?', oDesc: '登记一次,方便团队知道是谁在操作。', oName: '你的名字', oSave: '进入工作台',
+  rMarketer: 'Marketer(选题/投放)', rCreator: 'Content Creator(拍摄/剪辑)', rBoss: 'Boss',
+  role_Marketer: 'Marketer', 'role_Content Creator': 'Content Creator', role_Boss: 'Boss',
+  mMarketer: '{n},任务:从待挑选里选出值得拍的', mMarketerD: '待挑选 <b>{p}</b> 条(其中真爆款 ×2+ 有 <b>{h}</b> 条) · 从下面清单直接选,或去雷达细看',
+  mCreator: '{n},任务:清空拍摄中队列', mCreatorD: '队列还有 <b>{q}</b> 条待做 · 已完成共 <b>{d}</b> 条',
+  mTeam: '团队概览', mTeamD: '待挑选 <b>{p}</b> 条 · 拍摄中 <b>{q}</b> 条 · 已完成 <b>{d}</b> 条',
+  noShoot: '队列是空的 — Marketer 去爆款雷达挑几条拖进「拍摄中」', noPick: '暂时没有 ×2 以上的未处理爆款 — 等周一自动抓新数据',
+  orig: '原帖', done: '完成', back: '退回', pick: '选中拍摄', skip: '跳过', noCap: '(无文案)',
+  okMove: '✓ {c} → {s}', fail: '失败: ',
+});
+Object.assign(I18N.en, {
+  title: 'Workbench', meTip: 'Click to change who you are', unreg: 'Not signed in', navWork: 'Today', navRadar: 'Viral Radar',
+  updated: 'Data updated {t}', stPend: 'To review (pick from these)', stShoot: 'In production', stDone: 'Done',
+  secShoot: 'Production queue', secShootTip: 'Finished one? Click "Done"',
+  secPick: 'This week\'s top 8 to pick from', secPickTip: 'Like one? Click "Pick to shoot" — open the radar for detail',
+  oTitle: '👋 Who are you?', oDesc: 'Sign in once so the team can see who did what.', oName: 'Your name', oSave: 'Enter workbench',
+  rMarketer: 'Marketer (ideas / ads)', rCreator: 'Content Creator (shoot / edit)', rBoss: 'Boss',
+  role_Marketer: 'Marketer', 'role_Content Creator': 'Content Creator', role_Boss: 'Boss',
+  mMarketer: '{n}, your task: pick the posts worth shooting', mMarketerD: '<b>{p}</b> to review (<b>{h}</b> of them true viral ×2+) · pick from the list below, or open the radar for detail',
+  mCreator: '{n}, your task: clear the production queue', mCreatorD: '<b>{q}</b> left in the queue · <b>{d}</b> done so far',
+  mTeam: 'Team overview', mTeamD: '<b>{p}</b> to review · <b>{q}</b> in production · <b>{d}</b> done',
+  noShoot: 'Queue is empty — Marketer: pick a few in the radar and drag them to "In production"', noPick: 'No unreviewed ×2+ viral posts right now — new data arrives every Monday',
+  orig: 'Post', done: 'Done', back: 'Send back', pick: 'Pick to shoot', skip: 'Skip', noCap: '(no caption)',
+  okMove: '✓ {c} → {s}', fail: 'Failed: ',
+});
+
+const SOP = {
+zh: `
+<section><h3>__IC_flame__SOP-01 · Marketer 每周选题流程(周一,约30分钟)</h3><ol>
+<li>打开<b>爆款雷达</b>,点快筛「<b>真爆款 ×2+</b>」+「<b>近7天</b>」</li>
+<li>用顶部的平台切换看 <b>Instagram</b> 和 <b>小红书</b>(两个平台口味不同,分开挑)</li>
+<li>看「爆款热词」确认本周主题方向(热词越多的主题越优先)</li>
+<li>挑 <b>3–5 条</b>适合改编的。标准:话题跟我们相关 / Hook 可复制 / 我们拍得出来</li>
+<li>每条点「<b>Brief</b>」复制 → 发到拍摄群</li>
+<li>把选中的卡片<b>拖到「拍摄中」</b></li>
+<li>明显不适合的拖「跳过」,保持未处理越少越好</li></ol></section>
+<section><h3>__IC_video__SOP-02 · Content Creator 拍摄改编流程(每条 ≤1天)</h3><ol>
+<li>打开工作台「<b>今日工作</b>」,看拍摄中队列,从最旧的开始</li>
+<li>打开原帖看 <b>3 遍</b>:第1遍看整体 / 第2遍拆 Hook(前3秒为什么让人停下) / 第3遍记结构(几个镜头、什么节奏)</li>
+<li><b>改编不照抄</b>:换成我们的案例、口吻、行业。保留结构,替换内容</li>
+<li>拍摄 → 剪辑。<b>前3秒必须有钩子</b>,字幕开头即出</li>
+<li>发布后回到工作台,该条点「<b>完成</b>」</li></ol></section>
+<section><h3>__IC_book__SOP-03 · 状态定义(团队统一语言)</h3><table>
+<tr><th>状态</th><th>意思</th><th>谁负责改</th></tr>
+<tr><td>未处理</td><td>还没人筛选过</td><td>Marketer 每周清理</td></tr>
+<tr><td>拍摄中</td><td>已选中,正在改编/拍摄/剪辑</td><td>Marketer 选中时拖入</td></tr>
+<tr><td>已处理</td><td>已发布或已完成改编</td><td>Creator 完成时点</td></tr>
+<tr><td>跳过</td><td>不适合我们,不再考虑</td><td>任何人</td></tr></table></section>
+<section><h3>__IC_radar__SOP-04 · 看到「引流」标签的帖子怎么学</h3>
+<p>带「引流」标的帖子,重点<b>不是内容,是漏斗</b>。记录三件事:</p><ol>
+<li>留言<b>关键词</b>是什么?(例:留言「Start」/ 评论区扣1)</li>
+<li>送的<b>诱饵</b>是什么?(模板 / 课程 / 清单)</li>
+<li>之后导去<b>哪里</b>?(DM 自动回复 → 链接 → 报名页)</li></ol>
+<p>好的打法直接抄结构,用我们的 GHL / ManyChat 实现。</p></section>
+<section><h3>__IC_user__SOP-05 · 竞对名单管理(发现好账号就加进来)</h3><ol>
+<li>打开 Supabase「<b>competitors</b>」表,加一行</li>
+<li><b>Instagram</b>:username 填账号名或 IG <b>主页</b>链接(带 ?igsh= 参数没关系;不要贴帖子链接),tracker 填 <code>IG</code></li>
+<li><b>小红书</b>:username 填博主<b>主页链接</b>(xiaohongshu.com/user/profile/…)或 24 位用户 ID,tracker 填 <code>XHS</code></li>
+<li><b>Active</b>:打勾✅ — <b>没勾不会抓</b></li>
+<li>每周一自动生效;停止追踪 = 取消勾,不用删行</li></ol>
+<p>加账号的标准:跟我们领域相关 / 内容有爆款相 / 值得学。发现雷达里某账号长期没爆款,把它 Active 取消,腾出额度换新的。</p></section>
+<section><h3>__IC_user__SOP-06 · 第一次设置 & 常见问题</h3><ol>
+<li><b>登记身份:</b>第一次打开工作台会弹「你是谁」→ 输名字、选角色。这决定你看到的任务卡和排版</li>
+<li><b>直接改状态:</b>雷达里把卡片拖到上方分类,或用卡片下拉选。看到绿色 ✓ 就成了。<b>不需要输任何密钥</b> —— 这套系统只允许改状态,改不了别的数据,所以安全无需登录</li>
+<li><b>语言:</b>右上角 <b>EN / 中文</b> 按钮切换,每台设备记住自己的选择</li></ol>
+<p><b>常见问题:</b></p><table>
+<tr><th>现象</th><th>原因</th><th>解决</th></tr>
+<tr><td>改了状态没反应 / 报错</td><td>网络断了,或页面是旧版</td><td>刷新页面(Ctrl+Shift+R)再试</td></tr>
+<tr><td>队友改的状态我看不到</td><td>页面最多 10 分钟同步一次</td><td>刷新页面即可;自己的改动是即时的</td></tr>
+<tr><td>小红书封面不显示</td><td>小红书图片链接过期或被拦截</td><td>点卡片仍可打开原帖;下周同步会刷新封面</td></tr>
+<tr><td>网页打不开 / 数据是空的</td><td>每周自动更新那天可能还在跑</td><td>等 1 小时后再开;还不行找老板看 GitHub Actions</td></tr></table>
+<p>状态存在云端(Supabase),换电脑、关机都不会丢,全团队实时共享。</p></section>`,
+en: `
+<section><h3>__IC_flame__SOP-01 · Marketer weekly topic picking (Monday, ~30 min)</h3><ol>
+<li>Open the <b>Viral Radar</b> and turn on the quick filters "<b>True viral ×2+</b>" + "<b>Last 7 days</b>"</li>
+<li>Use the platform switch at the top to review <b>Instagram</b> and <b>Xiaohongshu</b> separately (the audiences behave differently)</li>
+<li>Check "Viral hashtags" to set this week's theme (the more a tag appears, the higher the priority)</li>
+<li>Pick <b>3–5 posts</b> worth adapting. Criteria: topic fits us / hook is reusable / we can actually shoot it</li>
+<li>Click "<b>Brief</b>" on each to copy it → send it to the shoot group</li>
+<li><b>Drag</b> the chosen cards to "<b>In production</b>"</li>
+<li>Drag clear misfits to "Skipped" — keep "To review" as short as possible</li></ol></section>
+<section><h3>__IC_video__SOP-02 · Content Creator adaptation (≤1 day per post)</h3><ol>
+<li>Open the workbench "<b>Today</b>" page and work the production queue, oldest first</li>
+<li>Watch the original <b>3 times</b>: 1st for the whole / 2nd to break down the hook (why the first 3 seconds stop the scroll) / 3rd to note the structure (shots, pacing)</li>
+<li><b>Adapt, don't copy</b>: swap in our cases, our voice, our industry. Keep the structure, replace the content</li>
+<li>Shoot → edit. <b>The first 3 seconds must hook</b>; subtitles from the first frame</li>
+<li>After publishing, come back and click "<b>Done</b>" on that item</li></ol></section>
+<section><h3>__IC_book__SOP-03 · Status definitions (one team language)</h3><table>
+<tr><th>Status</th><th>Meaning</th><th>Who changes it</th></tr>
+<tr><td>To review</td><td>Nobody has screened it yet</td><td>Marketer clears weekly</td></tr>
+<tr><td>In production</td><td>Picked; being adapted / shot / edited</td><td>Marketer, when picking</td></tr>
+<tr><td>Done</td><td>Published or adaptation finished</td><td>Creator, when finished</td></tr>
+<tr><td>Skipped</td><td>Not a fit for us; no longer considered</td><td>Anyone</td></tr></table></section>
+<section><h3>__IC_radar__SOP-04 · How to learn from "Lead-gen" posts</h3>
+<p>For posts tagged "Lead-gen", the point is <b>the funnel, not the content</b>. Note three things:</p><ol>
+<li>What is the comment <b>keyword</b>? (e.g. comment "Start" / 评论区扣1)</li>
+<li>What is the <b>bait</b>? (template / course / checklist)</li>
+<li>Where does it lead <b>next</b>? (DM auto-reply → link → sign-up page)</li></ol>
+<p>Copy the structure of good plays and build it with our GHL / ManyChat.</p></section>
+<section><h3>__IC_user__SOP-05 · Managing the competitor list (add good accounts when you find them)</h3><ol>
+<li>Open the Supabase "<b>competitors</b>" table and add a row</li>
+<li><b>Instagram</b>: username = the handle or the IG <b>profile</b> link (an ?igsh= tail is fine; not a post link), tracker = <code>IG</code></li>
+<li><b>Xiaohongshu</b>: username = the creator's <b>profile link</b> (xiaohongshu.com/user/profile/…) or the 24-character user ID, tracker = <code>XHS</code></li>
+<li><b>Active</b>: tick ✅ — <b>unticked accounts are not scraped</b></li>
+<li>Takes effect every Monday; to stop tracking, untick — no need to delete the row</li></ol>
+<p>Add accounts that are in our space, have viral potential and are worth learning from. If an account goes a long time without a viral post, untick it to free the budget for a new one.</p></section>
+<section><h3>__IC_user__SOP-06 · First-time setup & FAQ</h3><ol>
+<li><b>Sign in:</b> the first time you open the workbench it asks "Who are you?" → enter your name and role. This sets your task card and layout</li>
+<li><b>Change status directly:</b> drag a card onto a tab in the radar, or use the card's dropdown. A green ✓ means it saved. <b>No key needed</b> — the system only allows status changes, nothing else, so it's safe without a login</li>
+<li><b>Language:</b> use the <b>EN / 中文</b> button at the top right; each device remembers its own choice</li></ol>
+<p><b>FAQ:</b></p><table>
+<tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+<tr><td>Status change does nothing / errors</td><td>Network dropped, or the page is an old version</td><td>Hard refresh (Ctrl+Shift+R) and retry</td></tr>
+<tr><td>I can't see a teammate's change</td><td>The page syncs at most every 10 minutes</td><td>Refresh; your own changes are instant</td></tr>
+<tr><td>Xiaohongshu cover not showing</td><td>The image link expired or was blocked</td><td>The card still opens the note; next week's sync refreshes covers</td></tr>
+<tr><td>Page won't load / no data</td><td>The weekly update may still be running</td><td>Try again in an hour; if still broken, check GitHub Actions</td></tr></table>
+<p>Statuses live in the cloud (Supabase): switching computers or shutting down loses nothing, and the whole team shares them live.</p></section>`
+};
+
 const DATA = JSON.parse(document.getElementById('data').textContent);
 const SUPA = 'https://cyztffevzwmfuuseeigt.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN5enRmZmV2endtZnV1c2VlaWd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MzgzMDYsImV4cCI6MjExMTMxNDMwNn0.H6OuDIuPIH88jmlanfIgIPoV5jmLelGzYdGdq9BxMh4';
-document.getElementById('updated').textContent = '数据更新于 2026-11-28 11:05 (GMT+8)';
+const UPDATED = '2026-11-28 12:41 (GMT+8)';
 
 const $ = id => document.getElementById(id);
 const I = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
-const getKey = () => ANON;  // anon key is baked in — safe, can only change status
-const firstLine = c => ((c || '').split('\n').map(l => l.trim()).filter(Boolean)[0] || '(无文案)');
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
+const firstLine = c => ((c || '').split('\n').map(l => l.trim()).filter(Boolean)[0] || t('noCap'));
+const who = d => (d.plat === 'IG' ? '@' : '') + d.competitor;
+const pf = p => '<span class="pf ' + p + '">' + esc(t('platShort_' + p)) + '</span>';
 const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 
 function toast(msg, ok) {
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  t.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  el.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+  clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
 // ---- mission card ----
 function renderMission() {
-  const role = localStorage.getItem('tm_role') || '';
-  const name = localStorage.getItem('tm_name') || '';
+  const role = ls('tm_role') || '';
+  const name = esc(ls('tm_name') || '');
   const pend = DATA.filter(d => d.status === '未处理').length;
   const hot = DATA.filter(d => d.status === '未处理' && (d.x || 0) >= 2).length;
   const queue = DATA.filter(d => d.status === '拍摄中').length;
   const done = DATA.filter(d => d.status === '已处理').length;
+  const v = { n: name, p: pend, h: hot, q: queue, d: done };
   const m = $('mission');
-  if (role === 'Marketer') {
-    m.innerHTML = '<div class="mt">' + I('flame') + esc(name) + ',任务:从待挑选里选出值得拍的</div>'
-      + '<div class="md">待挑选 <b>' + pend + '</b> 条(其中真爆款 ×2+ 有 <b>' + hot + '</b> 条)'
-      + ' · 从下面清单直接选,或去雷达细看</div>';
-  } else if (role === 'Content Creator') {
-    m.innerHTML = '<div class="mt">' + I('video') + esc(name) + ',任务:清空拍摄中队列</div>'
-      + '<div class="md">队列还有 <b>' + queue + '</b> 条待做 · 已完成共 <b>' + done + '</b> 条</div>';
-  } else {
-    m.innerHTML = '<div class="mt">' + I('flame') + '团队概览</div>'
-      + '<div class="md">待挑选 <b>' + pend + '</b> 条 · 拍摄中 <b>' + queue + '</b> 条 · 已完成 <b>' + done + '</b> 条</div>';
-  }
+  if (role === 'Marketer') m.innerHTML = '<div class="mt">' + I('flame') + t('mMarketer', v) + '</div><div class="md">' + t('mMarketerD', v) + '</div>';
+  else if (role === 'Content Creator') m.innerHTML = '<div class="mt">' + I('video') + t('mCreator', v) + '</div><div class="md">' + t('mCreatorD', v) + '</div>';
+  else m.innerHTML = '<div class="mt">' + I('flame') + t('mTeam') + '</div><div class="md">' + t('mTeamD', v) + '</div>';
 }
 
 function orderSections() {
-  // Marketer sees picks first; Creator sees shooting queue first
-  if ((localStorage.getItem('tm_role') || '') === 'Marketer') {
-    $('secShoot').parentNode.insertBefore($('secPick'), $('secShoot'));
-  } else {
-    $('secPick').parentNode.insertBefore($('secShoot'), $('secPick'));
-  }
+  if ((ls('tm_role') || '') === 'Marketer') $('secShoot').parentNode.insertBefore($('secPick'), $('secShoot'));
+  else $('secPick').parentNode.insertBefore($('secShoot'), $('secPick'));
 }
 
 // ---- identity ----
 function meLabel() {
-  const n = localStorage.getItem('tm_name'), r = localStorage.getItem('tm_role');
-  $('meLabel').innerHTML = n ? '<b>' + esc(n) + '</b>&nbsp;· ' + esc(r || '') : '未登记';
+  const n = ls('tm_name'), r = ls('tm_role');
+  $('meLabel').innerHTML = n ? '<b>' + esc(n) + '</b>&nbsp;· ' + esc(t('role_' + (r || '')) || r || '') : esc(t('unreg'));
 }
 function showOverlay() {
-  $('oName').value = localStorage.getItem('tm_name') || '';
-  $('oRole').value = localStorage.getItem('tm_role') || 'Marketer';
+  $('oName').value = ls('tm_name') || '';
+  $('oRole').value = ls('tm_role') || 'Marketer';
   $('overlay').classList.add('show');
 }
 $('oSave').onclick = () => {
   const n = $('oName').value.trim();
   if (!n) { $('oName').focus(); return; }
-  localStorage.setItem('tm_name', n);
-  localStorage.setItem('tm_role', $('oRole').value);
+  ls('tm_name', n); ls('tm_role', $('oRole').value);
   $('overlay').classList.remove('show');
   meLabel(); orderSections(); renderMission();
   refreshStatuses();
 };
 $('meBtn').onclick = showOverlay;
-meLabel();
-if (!localStorage.getItem('tm_name')) showOverlay();
 
 // ---- tabs ----
-document.querySelectorAll('.ntab').forEach(t => t.onclick = () => {
-  document.querySelectorAll('.ntab').forEach(x => x.classList.toggle('on', x === t));
-  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.p));
-  if (t.dataset.p === 'radar' && !$('radarWrap').querySelector('iframe')) {
+document.querySelectorAll('.ntab').forEach(tb => tb.onclick = () => {
+  document.querySelectorAll('.ntab').forEach(x => x.classList.toggle('on', x === tb));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + tb.dataset.p));
+  if (tb.dataset.p === 'radar' && !$('radarWrap').querySelector('iframe')) {
     const f = document.createElement('iframe'); f.src = 'index.html'; $('radarWrap').appendChild(f);
   }
 });
@@ -353,54 +506,52 @@ async function setStatus(d, val) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     d.status = val;
     cacheStatus(d.id, val);
-    toast('✓ @' + d.competitor + ' → ' + val, true);
+    toast(t('okMove', { c: who(d), s: stLabel(val) }), true);
   } catch (e) {
-    toast('失败: ' + e.message, false);
+    toast(t('fail') + e.message, false);
   }
   renderWork();
 }
 
-// ---- 今日工作 ----
-function pillBtn(cls, icon, label) {
-  return '<button class="pill ' + cls + '">' + I(icon) + label + '</button>';
-}
+// ---- 今日工作 / Today ----
+const pillBtn = (cls, icon, label) => '<button class="pill ' + cls + '">' + I(icon) + esc(label) + '</button>';
+const split = arr => ['IG', 'XHS'].map(p => [p, arr.filter(d => d.plat === p).length]).filter(x => x[1])
+  .map(([p, n]) => pf(p) + ' ' + n).join(' ');
 
 function renderWork() {
   const pend = DATA.filter(d => d.status === '未处理');
   const shoot = DATA.filter(d => d.status === '拍摄中');
   const done = DATA.filter(d => d.status === '已处理');
-  $('stPending').textContent = pend.length;
-  $('stShoot').textContent = shoot.length;
-  $('stDone').textContent = done.length;
+  $('stPending').textContent = pend.length; $('subPending').innerHTML = split(pend);
+  $('stShoot').textContent = shoot.length; $('subShoot').innerHTML = split(shoot);
+  $('stDone').textContent = done.length; $('subDone').innerHTML = split(done);
 
-  // shooting queue
   const sl = $('shootList'); sl.innerHTML = '';
-  if (!shoot.length) sl.innerHTML = '<div class="none">队列是空的 — Marketer 去爆款雷达挑几条拖进「拍摄中」</div>';
+  if (!shoot.length) sl.innerHTML = '<div class="none">' + esc(t('noShoot')) + '</div>';
   shoot.forEach(d => {
     const r = document.createElement('div'); r.className = 'row';
-    r.innerHTML = '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+    r.innerHTML = pf(d.plat) + '<a class="who2" href="' + esc(safeUrl(d.author || d.url)) + '" target="_blank" rel="noopener">' + esc(who(d)) + '</a>'
       + ((d.x || 0) >= 2 ? '<span class="xb">×' + d.x + '</span>' : '')
       + '<span class="hookline">' + esc(firstLine(d.caption)) + '</span>'
-      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
-      + pillBtn('ok', 'check', '完成') + pillBtn('bad', 'x', '退回');
+      + '<a class="pill" href="' + esc(safeUrl(d.url)) + '" target="_blank" rel="noopener">' + I('ext') + esc(t('orig')) + '</a>'
+      + pillBtn('ok', 'check', t('done')) + pillBtn('bad', 'x', t('back'));
     const btns = r.querySelectorAll('button');
     btns[0].onclick = () => setStatus(d, '已处理');
     btns[1].onclick = () => setStatus(d, '未处理');
     sl.appendChild(r);
   });
 
-  // picks
   const picks = pend.filter(d => (d.x || 0) >= 2).sort((a, b) => (b.x || 0) - (a.x || 0)).slice(0, 8);
   const pl = $('pickList'); pl.innerHTML = '';
-  if (!picks.length) pl.innerHTML = '<div class="none">暂时没有 ×2 以上的未处理爆款 — 等周一自动抓新数据</div>';
+  if (!picks.length) pl.innerHTML = '<div class="none">' + esc(t('noPick')) + '</div>';
   picks.forEach(d => {
     const r = document.createElement('div'); r.className = 'row';
-    r.innerHTML = '<span class="xb">×' + d.x + '</span>'
-      + '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+    r.innerHTML = '<span class="xb">×' + d.x + '</span>' + pf(d.plat)
+      + '<a class="who2" href="' + esc(safeUrl(d.author || d.url)) + '" target="_blank" rel="noopener">' + esc(who(d)) + '</a>'
       + '<span class="hookline">' + esc(firstLine(d.caption))
-      + '<small>🔥' + d.score + ' · ER ' + d.er + '% · 💬' + fmt(d.comments) + '</small></span>'
-      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
-      + pillBtn('ok', 'video', '选中拍摄') + pillBtn('bad', 'x', '跳过');
+      + '<small>🔥' + d.score + ' · ER ' + d.er + '% · 💬' + fmt(d.comments) + (d.plat === 'XHS' ? ' · ⭐' + fmt(d.collects) : '') + '</small></span>'
+      + '<a class="pill" href="' + esc(safeUrl(d.url)) + '" target="_blank" rel="noopener">' + I('ext') + esc(t('orig')) + '</a>'
+      + pillBtn('ok', 'video', t('pick')) + pillBtn('bad', 'x', t('skip'));
     const btns = r.querySelectorAll('button');
     btns[0].onclick = () => setStatus(d, '拍摄中');
     btns[1].onclick = () => setStatus(d, '跳过');
@@ -415,7 +566,6 @@ function applyStatusCache() {
     Object.keys(c).forEach(rid => { const d = byRec[rid]; if (d) d.status = c[rid]; });
   } catch (e) {}
 }
-
 function cacheStatus(rid, val) {
   try {
     const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
@@ -425,9 +575,9 @@ function cacheStatus(rid, val) {
 
 // ---- live statuses from Supabase ----
 async function refreshStatuses() {
-  applyStatusCache(); renderWork();  // last-known statuses first
-  if (Date.now() - (+localStorage.getItem('st_ts') || 0) < 600000) return;  // 10-min throttle
-  localStorage.setItem('st_ts', String(Date.now()));
+  applyStatusCache(); renderWork();
+  if (Date.now() - (+ls('st_ts') || 0) < 600000) return;  // 10-min throttle
+  ls('st_ts', String(Date.now()));
   const fresh = {};
   try {
     const r = await fetch(SUPA + '/rest/v1/posts?select=post_id,status', { headers: { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON } });
@@ -437,14 +587,25 @@ async function refreshStatuses() {
       if (d) d.status = row.status || '未处理';
       if (row.status && row.status !== '未处理') fresh[row.post_id] = row.status;
     });
-    localStorage.setItem('st_cache', JSON.stringify(fresh));
+    ls('st_cache', JSON.stringify(fresh));
     renderWork();
   } catch (e) {}
 }
 
+function renderSop() {
+  $('sopBody').innerHTML = SOP[LANG].replace(/__IC_(\w+)__/g, (_, n) => I(n));
+}
+function onLang() {
+  $('updated').textContent = t('updated', { t: UPDATED });
+  meLabel(); renderSop(); renderWork();
+  // the embedded radar listens for the 'storage' event and re-renders itself
+}
+$('langBtn').onclick = () => setLang(LANG === 'zh' ? 'en' : 'zh');
+
+applyStatic();
+onLang();
 orderSections();
-renderMission();
-renderWork();
+if (!ls('tm_name')) showOverlay();
 refreshStatuses();
 </script>
 </body>

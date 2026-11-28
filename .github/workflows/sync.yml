@@ -9,15 +9,36 @@ on:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    env:
+      APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      # 调门槛的 Variables(没设就用默认值)/ tuning Variables (defaults if unset)
+      MIN_ER: ${{ vars.MIN_ER }}
+      MIN_COMMENTS: ${{ vars.MIN_COMMENTS }}
+      MIN_ENGAGE: ${{ vars.MIN_ENGAGE }}
+      OUTLIER_X: ${{ vars.OUTLIER_X }}
+      TOP_N_PER_COMP: ${{ vars.TOP_N_PER_COMP }}
+      MAX_PER_COMP: ${{ vars.MAX_PER_COMP }}
+      DAYS_BACK: ${{ vars.DAYS_BACK }}
+      RESULTS_LIMIT: ${{ vars.RESULTS_LIMIT }}
+      MAX_ROWS: ${{ vars.MAX_ROWS }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Sync competitors
+      - name: Sync Instagram competitors
         env:
           TRACKER: IG
-          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python sync_content.py
+      - name: Sync Xiaohongshu competitors
+        # runs even if Instagram failed; a 小红书 failure never blocks the rest of the chain
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          TRACKER: XHS
+          XHS_ACTOR: ${{ vars.XHS_ACTOR }}
+          XHS_RESULTS_LIMIT: ${{ vars.XHS_RESULTS_LIMIT }}
+          XHS_INPUT_JSON: ${{ vars.XHS_INPUT_JSON }}
         run: python sync_content.py

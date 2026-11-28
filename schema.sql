@@ -11,7 +11,7 @@
 create table if not exists posts (
   id              bigint generated always as identity primary key,
   post_id         text unique not null,
-  tracker         text not null default 'IG',
+  tracker         text not null default 'IG',      -- IG = Instagram, XHS = 小红书
   competitor      text,
   caption         text,
   transcript      text,                            -- 视频口播稿(自动转录)
@@ -34,6 +34,11 @@ create table if not exists posts (
   last_synced     date,
   created_at      timestamptz default now()
 );
+
+-- 小红书栏位(收藏/分享/博主主页)— 老版本升级上来的也会自动补上
+alter table posts add column if not exists collects   integer default 0;
+alter table posts add column if not exists shares     integer default 0;
+alter table posts add column if not exists author_url text;
 
 -- ---------- 竞对名单(自助管理:加行=追踪,取消active=停) ----------
 create table if not exists competitors (
@@ -113,3 +118,8 @@ insert into competitors (username, tracker, active) values
   ('换成竞对4', 'IG', true),
   ('换成竞对5', 'IG', true)
 on conflict do nothing;
+
+-- 小红书竞对(tracker 填 'XHS',username 填博主主页链接或 24 位用户 ID)
+-- insert into competitors (username, tracker, active) values
+--   ('https://www.xiaohongshu.com/user/profile/换成博主ID', 'XHS', true)
+-- on conflict do nothing;

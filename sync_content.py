@@ -25,15 +25,25 @@ CDN links let previously skipped videos transcribe); status / transcript /
 ai_breakdown are never in the payload, so worked rows are never clobbered.
 engagement_rate and viral_score are generated columns — never written.
 
-Env (required): TRACKER ("IG" or "AI"), APIFY_TOKEN, SUPABASE_URL,
+Trackers: "IG" (Instagram) and "XHS" (Xiaohongshu / 小红书). Run once per
+tracker -- the Sync Content workflow runs IG first, then XHS.
+
+Env (required): TRACKER ("IG" or "XHS"), APIFY_TOKEN, SUPABASE_URL,
                 SUPABASE_SERVICE_ROLE_KEY
 Env (tuning, all optional -- set as GitHub Actions *Variables*):
      MIN_ER (0.02)  MIN_COMMENTS (15)  MIN_ENGAGE (20)  OUTLIER_X (1.5)
      TOP_N_PER_COMP (3)  MAX_PER_COMP (15)  DAYS_BACK (60)
      RESULTS_LIMIT (50)  MAX_ROWS (2500)
+Env (XHS only, optional):
+     XHS_ACTOR (clover_folktale~xiaohongshu-scraper)  XHS_RESULTS_LIMIT (30)
+     XHS_INPUT_JSON -- full actor input for a different actor; the text
+       __USERS__ is replaced by the JSON list of profiles and __LIMIT__ by
+       the total item cap, e.g.
+       {"mode":"user","users":__USERS__,"maxResults":__LIMIT__}
 """
 
 import json
+import re
 import os
 import statistics
 import sys
@@ -202,7 +212,11 @@ def run_actor(token, actor_id, actor_input, label):
 
 
 def parse_date(v):
+    if isinstance(v, str) and v.strip().isdigit():
+        v = int(v.strip())
     if isinstance(v, (int, float)):
+        if v > 1e12:          # milliseconds (XHS)
+            v = v / 1000
         return datetime.fromtimestamp(v, tz=timezone.utc).date().isoformat()
     if isinstance(v, str):
         try:
@@ -260,7 +274,13 @@ def to_rows(posts, followers_map, today):
             # same weighting the dashboard sorts by, so "top N" means the same thing
             "score": (likes + comments * 3) / fol * 100,
         })
+    return select_rows(by_comp, nofol, broken)
 
+
+def select_rows(by_comp, nofol, broken):
+    """Judge each account against ITSELF and guarantee every account
+    contributes its best few posts. by_comp: account -> list of records
+    {row, eng, er, comments, score}. Shared by IG and XHS."""
     rows, below_total, rescued_total = [], 0, 0
     print(f"  {'账号':<24}{'抓到':>5}{'入选':>5}{'补位':>5}  基准/中位互动")
     for u in sorted(by_comp):
@@ -298,7 +318,8 @@ def to_rows(posts, followers_map, today):
         rescued_total += rescued
         rows.extend(r["row"] for r in kept)
         note = f" · 超额截掉 {capped}" if capped else ""
-        print(f"  @{u:<23}{len(recs):>5}{len(kept):>5}{rescued:>5}  "
+        label = recs[0]["row"]["competitor"] if TRACKER == "XHS" else "@" + u
+        print(f"  {label[:23]:<24}{len(recs):>5}{len(kept):>5}{rescued:>5}  "
               f"中位 {int(med)} 互动 · {recs[0]['row']['followers']:,} 粉{note}")
 
     print(f"  ── 合计 {len(rows)} 条入库 "
@@ -310,6 +331,193 @@ def to_rows(posts, followers_map, today):
         print("        想要每个账号更多条 → 调大 MAX_PER_COMP")
         print("        或在 Supabase 的 competitors 表多加几个竞对账号。")
     return rows
+
+
+# ---------------------------------------------------------------------------
+# Xiaohongshu / 小红书 (TRACKER=XHS)
+#
+# There is no official Apify actor for XHS, so the actor is configurable
+# (XHS_ACTOR / XHS_INPUT_JSON) and the parser below accepts the common field
+# names used by the community actors. Default: clover_folktale's scraper in
+# "user" mode, which returns one profile record (followers) plus the
+# creator's recent notes in a single run.
+# ---------------------------------------------------------------------------
+
+XHS_ACTOR = (os.environ.get("XHS_ACTOR") or "clover_folktale~xiaohongshu-scraper").strip().replace("/", "~")
+XHS_RESULTS_LIMIT = _envi("XHS_RESULTS_LIMIT", 30)   # notes per creator (costs $)
+XHS_PROFILE_RE = re.compile(r"xiaohongshu\.com/user/profile/([0-9a-zA-Z]+)")
+XHS_ID_RE = re.compile(r"^[0-9a-f]{24}$", re.I)
+
+
+def xhs_competitors():
+    """competitors.username for XHS = profile link or 24-char user id."""
+    rows = sb("competitors?select=username&tracker=eq.XHS&active=is.true")
+    out = []
+    for r in rows:
+        raw = (r.get("username") or "").strip()
+        m = XHS_PROFILE_RE.search(raw)
+        uid = m.group(1) if m else raw.lstrip("@").strip()
+        if not uid:
+            continue
+        if not XHS_ID_RE.match(uid):
+            print(f"  WARNING: '{raw[:60]}' is not a profile link / 24-char user id "
+                  f"— passing it to the actor as-is")
+        out.append(uid)
+    return out
+
+
+def _dig(obj, *paths):
+    """First non-empty value among dotted paths, e.g. 'interactInfo.likedCount'."""
+    for path in paths:
+        cur = obj
+        for part in path.split("."):
+            if isinstance(cur, dict):
+                cur = cur.get(part)
+            elif isinstance(cur, list) and part.isdigit() and int(part) < len(cur):
+                cur = cur[int(part)]
+            else:
+                cur = None
+                break
+        if cur not in (None, "", [], {}):
+            return cur
+    return None
+
+
+def cn_num(v):
+    """'1.2万' -> 12000, '10万+' -> 100000, '3,456' -> 3456, '2k' -> 2000."""
+    if v is None or isinstance(v, bool):
+        return 0
+    if isinstance(v, (int, float)):
+        return int(v)
+    t = str(v).strip().replace(",", "").replace("+", "").lower()
+    mult = 1
+    for suf, m in (("亿", 1e8), ("万", 1e4), ("w", 1e4), ("k", 1e3), ("m", 1e6)):
+        if t.endswith(suf):
+            t, mult = t[: -len(suf)], m
+            break
+    try:
+        return int(float(t) * mult)
+    except ValueError:
+        return 0
+
+
+def xhs_is_profile(it):
+    kind = str(it.get("type") or it.get("itemType") or it.get("recordType") or "").lower()
+    if kind in ("user", "profile", "creator"):
+        return True
+    if kind in ("note", "post"):
+        return False
+    return not _dig(it, "noteId", "note_id") and _dig(it, "followers", "fans", "fansCount") is not None
+
+
+def xhs_tags(it):
+    raw = _dig(it, "hashtags", "tags", "tagList", "tag_list") or []
+    if isinstance(raw, str):
+        return raw
+    out = []
+    for t in raw:
+        name = t.get("name") if isinstance(t, dict) else t
+        if name:
+            out.append(str(name).strip().lstrip("#"))
+    return ", ".join(out)
+
+
+def xhs_to_rows(items, today):
+    profiles = [it for it in items if isinstance(it, dict) and xhs_is_profile(it)]
+    notes = [it for it in items if isinstance(it, dict) and not xhs_is_profile(it)]
+    followers, names, links = {}, {}, {}
+    for pr in profiles:
+        uid = str(_dig(pr, "userId", "user_id", "id", "basicInfo.userId") or "").strip()
+        if not uid:
+            continue
+        followers[uid] = cn_num(_dig(pr, "followers", "fans", "fansCount", "followerCount",
+                                     "interactions.fans"))
+        names[uid] = str(_dig(pr, "nickname", "name", "basicInfo.nickname") or uid)
+        links[uid] = _dig(pr, "url", "profileUrl") or f"https://www.xiaohongshu.com/user/profile/{uid}"
+    print(f"  {len(profiles)} profile records (followers for "
+          f"{sum(1 for v in followers.values() if v)}), {len(notes)} notes")
+
+    from datetime import timedelta
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=DAYS_BACK)).date().isoformat()
+    by_comp, nofol, broken, old = {}, 0, 0, 0
+    for n in notes:
+        nid = str(_dig(n, "noteId", "note_id", "id") or "").strip()
+        if not nid or n.get("error"):
+            broken += 1
+            continue
+        uid = str(_dig(n, "authorId", "userId", "user.userId", "user.user_id", "author.userId",
+                       "user_id") or "").strip()
+        fol = followers.get(uid) or cn_num(_dig(n, "authorFollowers", "user.fans", "author.followers"))
+        if not fol:
+            nofol += 1
+            continue
+        date = parse_date(_dig(n, "publishedAt", "publishTime", "time", "createTime", "timestamp", "date"))
+        if date and date < cutoff:
+            old += 1
+            continue
+        likes = cn_num(_dig(n, "likes", "likedCount", "liked_count", "interactInfo.likedCount"))
+        comments = cn_num(_dig(n, "comments", "commentCount", "comment_count", "interactInfo.commentCount"))
+        collects = cn_num(_dig(n, "collects", "collectedCount", "collected_count", "interactInfo.collectedCount"))
+        shares = cn_num(_dig(n, "shares", "shareCount", "share_count", "interactInfo.shareCount"))
+        ntype = str(_dig(n, "noteType", "note_type", "type") or "").lower()
+        is_video = ntype == "video" or bool(_dig(n, "videoUrl", "video.url", "durationSeconds"))
+        title = str(_dig(n, "title", "displayTitle", "display_title") or "").strip()
+        desc = str(_dig(n, "desc", "description", "content", "text") or "").strip()
+        caption = title + ("\n" + desc if desc and desc != title else "") if title else desc
+        name = names.get(uid) or str(_dig(n, "authorName", "nickname", "user.nickname",
+                                          "user.nick_name", "author.name") or uid or "?")
+        url = _dig(n, "url", "noteUrl", "link") or f"https://www.xiaohongshu.com/explore/{nid}"
+        key = uid or name
+        by_comp.setdefault(key, []).append({
+            "row": {
+                "post_id": nid,
+                "tracker": "XHS",
+                "competitor": name,
+                "caption": caption[:5000],
+                "post_type": "Video" if is_video else "Image",
+                "likes": likes,
+                "comments": comments,
+                "collects": collects,
+                "shares": shares,
+                "followers": fol,
+                "post_date": date,
+                "post_url": url,
+                "author_url": links.get(uid) or (f"https://www.xiaohongshu.com/user/profile/{uid}" if uid else None),
+                "thumbnail_url": _dig(n, "coverUrl", "cover.url", "cover.urlDefault", "cover",
+                                      "imageList.0.url", "images.0") or None,
+                "video_url": _dig(n, "videoUrl", "video.url") or None,
+                "hashtags": xhs_tags(n),
+                "is_video": is_video,
+                "last_synced": today,
+            },
+            # saves (收藏) are XHS's strongest intent signal -> count them as engagement
+            "eng": likes + comments + collects,
+            "er": (likes + comments + collects) / fol,
+            "comments": comments,
+            "score": (likes + comments * 3 + collects * 2) / fol * 100,
+        })
+    if old:
+        print(f"  {old} notes older than {DAYS_BACK} days skipped")
+    return select_rows(by_comp, nofol, broken)
+
+
+def sync_xhs(token, today):
+    ids = xhs_competitors()
+    if not ids:
+        print("No active XHS competitors in Supabase — nothing to do.")
+        return []
+    print(f"[XHS] {len(ids)} creators: {', '.join(ids[:6])}" + (" ..." if len(ids) > 6 else ""))
+    limit = XHS_RESULTS_LIMIT * len(ids) + len(ids)   # notes + one profile record each
+    tpl = (os.environ.get("XHS_INPUT_JSON") or "").strip()
+    if tpl:
+        actor_input = json.loads(tpl.replace("__USERS__", json.dumps(ids)).replace("__LIMIT__", str(limit)))
+    else:
+        actor_input = {"mode": "user", "users": ids, "maxResults": limit}
+    items = run_actor(token, XHS_ACTOR, actor_input, "XHS notes")
+    print(f"  scraped {len(items)} items")
+    if items and isinstance(items[0], dict):
+        print(f"  sample item keys: {', '.join(sorted(items[0].keys())[:25])}")
+    return xhs_to_rows(items, today)
 
 
 # ---------------------------------------------------------------------------
@@ -345,6 +553,20 @@ def main():
         print("ERROR: APIFY_TOKEN / SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY required")
         sys.exit(1)
 
+    today = datetime.now(timezone.utc).date().isoformat()
+    if TRACKER == "XHS":
+        print(f"  filter: ER>={MIN_ER:.1%} OR comments>={MIN_COMMENTS} OR "
+              f"engagements>={OUTLIER_X}x own median | floor {MIN_ENGAGE} | "
+              f"keep {TOP_N_PER_COMP}-{MAX_PER_COMP} per account | actor {XHS_ACTOR}")
+        rows = sync_xhs(token, today)
+        upsert(rows, today)
+        try:
+            cleanup()
+        except Exception as exc:
+            print(f"[Cleanup] skipped ({exc})")
+        print("Done.")
+        return
+
     names = fetch_competitors()
     if not names:
         print(f"No active {TRACKER} competitors in Supabase — nothing to do.")
@@ -376,8 +598,18 @@ def main():
     print(f"  scraped {len(posts)} posts (last {DAYS_BACK} days, "
           f"<= {RESULTS_LIMIT}/account)")
 
-    today = datetime.now(timezone.utc).date().isoformat()
     rows = to_rows(posts, followers, today)
+    upsert(rows, today)
+
+    try:
+        cleanup()
+    except Exception as exc:
+        print(f"[Cleanup] skipped ({exc})")
+
+    print("Done.")
+
+
+def upsert(rows, today):
     if rows:
         for i in range(0, len(rows), 100):
             sb("posts?on_conflict=post_id", method="POST", data=rows[i:i+100],
@@ -394,13 +626,6 @@ def main():
     else:
         print("[Upsert] nothing passed the filter — check the per-account table "
               "above, then loosen the Variables or add more competitors")
-
-    try:
-        cleanup()
-    except Exception as exc:
-        print(f"[Cleanup] skipped ({exc})")
-
-    print("Done.")
 
 
 if __name__ == "__main__":
