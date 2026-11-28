@@ -42,3 +42,14 @@ jobs:
           XHS_RESULTS_LIMIT: ${{ vars.XHS_RESULTS_LIMIT }}
           XHS_INPUT_JSON: ${{ vars.XHS_INPUT_JSON }}
         run: python sync_content.py
+      - name: Sync TikTok competitors
+        # same as 小红书: runs even if an earlier step failed, never blocks the chain
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          TRACKER: TT
+          TIKTOK_ACTOR: ${{ vars.TIKTOK_ACTOR }}
+          TIKTOK_RESULTS_LIMIT: ${{ vars.TIKTOK_RESULTS_LIMIT }}
+          TIKTOK_DOWNLOAD_VIDEOS: ${{ vars.TIKTOK_DOWNLOAD_VIDEOS }}
+          TIKTOK_INPUT_JSON: ${{ vars.TIKTOK_INPUT_JSON }}
+        run: python sync_content.py

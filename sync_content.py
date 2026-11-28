@@ -25,10 +25,10 @@ CDN links let previously skipped videos transcribe); status / transcript /
 ai_breakdown are never in the payload, so worked rows are never clobbered.
 engagement_rate and viral_score are generated columns — never written.
 
-Trackers: "IG" (Instagram) and "XHS" (Xiaohongshu / 小红书). Run once per
-tracker -- the Sync Content workflow runs IG first, then XHS.
+Trackers: "IG" (Instagram), "XHS" (Xiaohongshu / 小红书) and "TT" (TikTok).
+Run once per tracker -- the Sync Content workflow runs IG, then XHS, then TT.
 
-Env (required): TRACKER ("IG" or "XHS"), APIFY_TOKEN, SUPABASE_URL,
+Env (required): TRACKER ("IG", "XHS" or "TT"), APIFY_TOKEN, SUPABASE_URL,
                 SUPABASE_SERVICE_ROLE_KEY
 Env (tuning, all optional -- set as GitHub Actions *Variables*):
      MIN_ER (0.02)  MIN_COMMENTS (15)  MIN_ENGAGE (20)  OUTLIER_X (1.5)
@@ -40,6 +40,11 @@ Env (XHS only, optional):
        __USERS__ is replaced by the JSON list of profiles and __LIMIT__ by
        the total item cap, e.g.
        {"mode":"user","users":__USERS__,"maxResults":__LIMIT__}
+Env (TT only, optional):
+     TIKTOK_ACTOR (clockworks~tiktok-scraper)  TIKTOK_RESULTS_LIMIT (30)
+     TIKTOK_DOWNLOAD_VIDEOS (false) -- "true" stores the video so the voice-over
+       can be transcribed; costs extra Apify credit
+     TIKTOK_INPUT_JSON -- full actor input override; __USERS__ / __LIMIT__ replaced
 """
 
 import json
@@ -318,7 +323,7 @@ def select_rows(by_comp, nofol, broken):
         rescued_total += rescued
         rows.extend(r["row"] for r in kept)
         note = f" · 超额截掉 {capped}" if capped else ""
-        label = recs[0]["row"]["competitor"] if TRACKER == "XHS" else "@" + u
+        label = recs[0]["row"]["competitor"] if TRACKER == "XHS" else "@" + recs[0]["row"]["competitor"]
         print(f"  {label[:23]:<24}{len(recs):>5}{len(kept):>5}{rescued:>5}  "
               f"中位 {int(med)} 互动 · {recs[0]['row']['followers']:,} 粉{note}")
 
@@ -521,6 +526,128 @@ def sync_xhs(token, today):
 
 
 # ---------------------------------------------------------------------------
+# TikTok (TRACKER=TT) — Apify's clockworks TikTok scraper by default
+# ---------------------------------------------------------------------------
+
+TIKTOK_ACTOR = (os.environ.get("TIKTOK_ACTOR") or "clockworks~tiktok-scraper").strip().replace("/", "~")
+TIKTOK_RESULTS_LIMIT = _envi("TIKTOK_RESULTS_LIMIT", 30)     # videos per account (costs $)
+TIKTOK_DOWNLOAD_VIDEOS = (os.environ.get("TIKTOK_DOWNLOAD_VIDEOS") or "").strip().lower() in ("1", "true", "yes")
+TT_PROFILE_RE = re.compile(r"tiktok\.com/@([A-Za-z0-9_.]+)")
+
+
+def tt_competitors():
+    """competitors.username for TT = @handle, handle, or profile link."""
+    rows = sb("competitors?select=username&tracker=eq.TT&active=is.true")
+    out = []
+    for r in rows:
+        raw = (r.get("username") or "").strip()
+        m = TT_PROFILE_RE.search(raw)
+        name = m.group(1) if m else raw.lstrip("@").strip()
+        if "/" in name or not name:
+            print(f"  WARNING: skipping '{raw[:60]}' — use the @handle or the profile link")
+            continue
+        if name.lower() not in (n.lower() for n in out):
+            out.append(name)
+    return out
+
+
+def tt_to_rows(items, today):
+    from datetime import timedelta
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=DAYS_BACK)).date().isoformat()
+    by_comp, nofol, broken, old = {}, 0, 0, 0
+    for v in items:
+        if not isinstance(v, dict):
+            continue
+        vid = str(_dig(v, "id", "videoId", "aweme_id") or "").strip()
+        if not vid or v.get("error") or not vid.isdigit():
+            broken += 1
+            continue
+        handle = str(_dig(v, "authorMeta.name", "authorMeta.uniqueId", "author.uniqueId",
+                          "authorUsername") or "").strip()
+        fol = cn_num(_dig(v, "authorMeta.fans", "authorMeta.followers", "authorStats.followerCount"))
+        if not handle:
+            broken += 1
+            continue
+        if not fol:
+            nofol += 1
+            continue
+        date = parse_date(_dig(v, "createTimeISO", "createTime", "createTimeUnix"))
+        if date and date < cutoff:
+            old += 1
+            continue
+        likes = cn_num(_dig(v, "diggCount", "likes", "stats.diggCount"))
+        comments = cn_num(_dig(v, "commentCount", "comments", "stats.commentCount"))
+        shares = cn_num(_dig(v, "shareCount", "shares", "stats.shareCount"))
+        collects = cn_num(_dig(v, "collectCount", "collects", "stats.collectCount"))
+        views = cn_num(_dig(v, "playCount", "views", "stats.playCount"))
+        slideshow = bool(_dig(v, "isSlideshow")) or bool(_dig(v, "slideshowImageLinks"))
+        media = _dig(v, "mediaUrls.0", "videoMeta.downloadAddr") if TIKTOK_DOWNLOAD_VIDEOS else None
+        tags = xhs_tags(v)
+        u = handle.lower()
+        by_comp.setdefault(u, []).append({
+            "row": {
+                "post_id": vid,
+                "tracker": "TT",
+                "competitor": u,
+                "caption": str(_dig(v, "text", "desc", "description") or "")[:5000],
+                "post_type": "Carousel" if slideshow else "Video",
+                "likes": likes,
+                "comments": comments,
+                "collects": collects,
+                "shares": shares,
+                "views": views,
+                "followers": fol,
+                "post_date": date,
+                "post_url": _dig(v, "webVideoUrl", "url") or f"https://www.tiktok.com/@{u}/video/{vid}",
+                "author_url": _dig(v, "authorMeta.profileUrl") or f"https://www.tiktok.com/@{u}",
+                "thumbnail_url": _dig(v, "videoMeta.coverUrl", "covers.0") or None,
+                "video_url": media if (media and str(media).startswith("http")) else None,
+                "hashtags": tags,
+                "is_video": not slideshow,
+                "last_synced": today,
+            },
+            "eng": likes + comments + shares + collects,
+            "er": (likes + comments + shares + collects) / fol,
+            "comments": comments,
+            # shares and saves signal reach on TikTok, weight them like comments/saves on XHS
+            "score": (likes + comments * 3 + shares * 3 + collects * 2) / fol * 100,
+        })
+    if old:
+        print(f"  {old} videos older than {DAYS_BACK} days skipped")
+    return select_rows(by_comp, nofol, broken)
+
+
+def sync_tt(token, today):
+    names = tt_competitors()
+    if not names:
+        print("No active TT competitors in Supabase — nothing to do.")
+        return []
+    print(f"[TT] {len(names)} accounts: {', '.join(names[:8])}" + (" ..." if len(names) > 8 else ""))
+    tpl = (os.environ.get("TIKTOK_INPUT_JSON") or "").strip()
+    if tpl:
+        actor_input = json.loads(tpl.replace("__USERS__", json.dumps(names))
+                                 .replace("__LIMIT__", str(TIKTOK_RESULTS_LIMIT)))
+    else:
+        actor_input = {
+            "profiles": names,
+            "resultsPerPage": TIKTOK_RESULTS_LIMIT,
+            "profileScrapeSections": ["videos"],
+            "profileSorting": "latest",
+            "excludePinnedPosts": False,
+            "shouldDownloadVideos": TIKTOK_DOWNLOAD_VIDEOS,
+            "shouldDownloadCovers": False,
+            "shouldDownloadSubtitles": False,
+            "shouldDownloadSlideshowImages": False,
+            "shouldDownloadAvatars": False,
+        }
+    items = run_actor(token, TIKTOK_ACTOR, actor_input, "TT videos")
+    print(f"  scraped {len(items)} items")
+    if items and isinstance(items[0], dict):
+        print(f"  sample item keys: {', '.join(sorted(items[0].keys())[:25])}")
+    return tt_to_rows(items, today)
+
+
+# ---------------------------------------------------------------------------
 # Cleanup (dashboard weight, not Supabase limits — free tier holds 500MB)
 # ---------------------------------------------------------------------------
 
@@ -554,11 +681,12 @@ def main():
         sys.exit(1)
 
     today = datetime.now(timezone.utc).date().isoformat()
-    if TRACKER == "XHS":
+    if TRACKER in ("XHS", "TT"):
         print(f"  filter: ER>={MIN_ER:.1%} OR comments>={MIN_COMMENTS} OR "
               f"engagements>={OUTLIER_X}x own median | floor {MIN_ENGAGE} | "
-              f"keep {TOP_N_PER_COMP}-{MAX_PER_COMP} per account | actor {XHS_ACTOR}")
-        rows = sync_xhs(token, today)
+              f"keep {TOP_N_PER_COMP}-{MAX_PER_COMP} per account | "
+              f"actor {XHS_ACTOR if TRACKER == 'XHS' else TIKTOK_ACTOR}")
+        rows = sync_xhs(token, today) if TRACKER == "XHS" else sync_tt(token, today)
         upsert(rows, today)
         try:
             cleanup()

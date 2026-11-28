@@ -18,3 +18,8 @@ on conflict do nothing;
 
 -- 看现在在追踪哪些:
 -- select username, tracker, active, notes from competitors order by active desc, username;
+
+-- TikTok 竞对:tracker 填 'TT',username 填 @账号名 或主页链接
+-- insert into competitors (username, tracker, active) values
+--   ('换成TikTok账号', 'TT', true)
+-- on conflict do nothing;

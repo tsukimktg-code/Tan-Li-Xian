@@ -1,6 +1,6 @@
 # 📡 爆款雷达 · 网页版(不用碰终端)
 
-每周自动抓竞对 IG + 小红书爆款 → 转录口播 → AI 拆解 → 生成可拖拽管理的 dashboard。
+每周自动抓竞对 IG + 小红书 + TikTok 爆款 → 转录口播 → AI 拆解 → 生成可拖拽管理的 dashboard。
 
 **这个版本全程在网页上点鼠标就能装好,不用打任何指令。** 照下面 6 步走,约 20 分钟。
 
@@ -166,7 +166,7 @@ Supabase 左下角 **Project Settings → API**,复制三样(先放记事本):
 
 ## 📕 加小红书 / Add Xiaohongshu (XHS)
 
-看板现在同时支持 **Instagram** 和 **小红书**,顶部可切换平台;右上角 **EN / 中文** 切换语言(全站浅色模式)。
+看板现在同时支持 **Instagram**、**小红书** 和 **TikTok**(见下一节),顶部可切换平台;右上角 **EN / 中文** 切换语言(全站浅色模式)。
 The dashboard now covers **Instagram** and **Xiaohongshu** (platform switch at the top) and has an **EN / 中文** toggle. Light mode only.
 
 **一次性设置 / One-time setup(约 5 分钟)**
@@ -188,6 +188,20 @@ The dashboard now covers **Instagram** and **Xiaohongshu** (platform switch at t
 - 小红书多了 **收藏**(⭐)和 **分享** 数据。入选判定时收藏算进互动;排序可选「按 收藏数」
 - 小红书没有官方 Apify actor,用的是社区 actor,可能会改版/失效。日志里会打印 `sample item keys`,抓到 0 条时先看那里,再考虑换 `XHS_ACTOR`
 - 小红书笔记没有视频直链时不会转录口播;AI 拆解照样用标题+正文做
+
+---
+
+## 🎵 加 TikTok / Add TikTok (TT)
+
+1. Supabase → **SQL Editor** → 贴上 `tiktok_upgrade.sql` → **Run**(加 `views` 等栏位,不删数据 / adds columns, deletes nothing)
+2. `competitors` 表加行 / add rows:`username` = @账号名 或 `https://www.tiktok.com/@账号`,`tracker` = `TT`,`active` ✅
+3. (可选 / optional)Variables:
+   - `TIKTOK_RESULTS_LIMIT` — 每个账号抓几条(默认 30,**会加 Apify 钱**,约 $1.70 / 1,000 条)
+   - `TIKTOK_DOWNLOAD_VIDEOS` = `true` — 存视频以便转录口播(**额外收费**;不开就没有口播稿,AI 拆解照样用文案)
+   - `TIKTOK_ACTOR` / `TIKTOK_INPUT_JSON` — 换 actor 用(默认 `clockworks~tiktok-scraper`)
+4. Actions → **Sync Content** → Run workflow(顺序:IG → 小红书 → TikTok,任一失败不影响其他)
+
+**须知 / Notes:** TikTok 视频在卡片里直接播放(官方 player);卡片多显示 **播放量 ▶️ / 收藏 / 分享**,排序可选「按 播放量」。入选判定时分享和收藏算进互动。
 
 ---
 
