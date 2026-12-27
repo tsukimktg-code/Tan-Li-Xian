@@ -54,6 +54,7 @@
     line-height: 1.3; color: #fff; flex: none; }
   .pf.IG { background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af); }
   .pf.XHS { background: var(--xhs); }
+  .pf.FB { background: #1877f2; }
   .pf.TT { background: #111; box-shadow: inset 2px 0 0 #25f4ee, inset -2px 0 0 #fe2c55; }
 
   header { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.9);
@@ -294,15 +295,15 @@
 const I18N = {
   zh: {
     langBtn: 'EN', langTip: 'Switch to English',
-    plat_IG: 'Instagram', plat_XHS: '小红书', plat_TT: 'TikTok', platShort_IG: 'IG', platShort_XHS: '小红书', platShort_TT: 'TikTok',
+    plat_IG: 'Instagram', plat_XHS: '小红书', plat_TT: 'TikTok', plat_FB: 'Facebook', platShort_IG: 'IG', platShort_XHS: '小红书', platShort_TT: 'TikTok', platShort_FB: 'FB',
     st_未处理: '未处理', st_拍摄中: '拍摄中', st_已处理: '已处理', st_跳过: '跳过',
     search_ph: '搜文案 / hashtag / 账号', allPlat: '全部平台', allComp: '全部账号',
     sort_x: '按 爆款倍数 (vs 自家平均)', sort_score: '按 Viral Score', sort_er: '按 互动率',
-    sort_comments: '按 评论数', sort_likes: '按 点赞数', sort_views: '按 播放量 (TikTok)', sort_collects: '按 收藏数 (小红书/TikTok)', sort_date: '按 最新日期',
+    sort_comments: '按 评论数', sort_likes: '按 点赞数', sort_views: '按 播放量 (TikTok/FB)', sort_collects: '按 收藏数 (小红书/TikTok)', sort_date: '按 最新日期',
     videoOnly: '只看视频', team: '工作台', all: '全部', quick: '快筛',
     p_px: '真爆款 ×2+', p_pn: '近7天', p_ph: '黑马', p_pb: '引流帖', trends: '爆款热词',
     empty: '没有符合条件的帖子', more: '载入更多',
-    footer: '数据来源 Supabase · {sync}自动更新 · 状态更改即时同步全团队 · IG 和 TikTok 视频由官方 embed 播放 · 小红书点封面打开原帖',
+    footer: '数据来源 Supabase · {sync}自动更新 · 状态更改即时同步全团队 · IG、TikTok、Facebook 由官方 embed 播放 · 小红书点封面打开原帖',
     updated: '更新于 {t}', today: '今天', daysAgo: '{n}天前',
     bNew: '新帖', bHorse: '黑马', bBait: '引流', baitTip: '「留言XX」引流打法 — 评论被引流放大,漏斗设计值得学',
     hidden: '隐藏', dragTip: '拖到上方 tab 即可归类', status: '状态',
@@ -317,15 +318,15 @@ const I18N = {
   },
   en: {
     langBtn: '中文', langTip: '切换到中文',
-    plat_IG: 'Instagram', plat_XHS: 'Xiaohongshu', plat_TT: 'TikTok', platShort_IG: 'IG', platShort_XHS: 'XHS', platShort_TT: 'TikTok',
+    plat_IG: 'Instagram', plat_XHS: 'Xiaohongshu', plat_TT: 'TikTok', plat_FB: 'Facebook', platShort_IG: 'IG', platShort_XHS: 'XHS', platShort_TT: 'TikTok', platShort_FB: 'FB',
     st_未处理: 'To review', st_拍摄中: 'In production', st_已处理: 'Done', st_跳过: 'Skipped',
     search_ph: 'Search caption / hashtag / account', allPlat: 'All platforms', allComp: 'All accounts',
     sort_x: 'Sort: viral multiple (vs own avg)', sort_score: 'Sort: Viral Score', sort_er: 'Sort: engagement rate',
-    sort_comments: 'Sort: comments', sort_likes: 'Sort: likes', sort_views: 'Sort: views (TikTok)', sort_collects: 'Sort: saves (Xiaohongshu/TikTok)', sort_date: 'Sort: newest',
+    sort_comments: 'Sort: comments', sort_likes: 'Sort: likes', sort_views: 'Sort: views (TikTok/FB)', sort_collects: 'Sort: saves (Xiaohongshu/TikTok)', sort_date: 'Sort: newest',
     videoOnly: 'Videos only', team: 'Workbench', all: 'All', quick: 'Quick filters',
     p_px: 'True viral ×2+', p_pn: 'Last 7 days', p_ph: 'Dark horse', p_pb: 'Lead-gen posts', trends: 'Viral hashtags',
     empty: 'No posts match these filters', more: 'Load more',
-    footer: 'Data from Supabase · auto-updated {sync} · status changes sync to the whole team instantly · IG and TikTok videos play via their official embeds · click a Xiaohongshu cover to open the note',
+    footer: 'Data from Supabase · auto-updated {sync} · status changes sync to the whole team instantly · IG, TikTok and Facebook play via their official embeds · click a Xiaohongshu cover to open the note',
     updated: 'Updated {t}', today: 'today', daysAgo: '{n}d ago',
     bNew: 'New', bHorse: 'Dark horse', bBait: 'Lead-gen', baitTip: '"Comment X" lead-gen play — comments are amplified by the funnel; study the funnel design',
     hidden: 'hidden', dragTip: 'Drag onto a tab above to file it', status: 'Status',
@@ -372,7 +373,7 @@ const SUPA = 'https://cyztffevzwmfuuseeigt.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN5enRmZmV2endtZnV1c2VlaWd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MzgzMDYsImV4cCI6MjExMTMxNDMwNn0.H6OuDIuPIH88jmlanfIgIPoV5jmLelGzYdGdq9BxMh4';
 const STATUSES = ["未处理", "拍摄中", "已处理", "跳过"];
 const SYNC = { zh: 'Every Monday', en: 'Every Monday' };
-const UPDATED = '2026-12-21 16:48 (GMT+8)';
+const UPDATED = '2026-12-27 18:15 (GMT+8)';
 const PAGE = 48;
 let shown = PAGE;
 let videoOnly = false;
@@ -384,7 +385,7 @@ const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(
 const I = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
-const who = d => (d.plat === 'XHS' ? '' : '@') + d.competitor;
+const who = d => (d.plat === 'IG' || d.plat === 'TT' ? '@' : '') + d.competitor;
 const pf = p => '<span class="pf ' + p + '">' + esc(t('platShort_' + p)) + '</span>';
 const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
 const TRENDS = [];
@@ -415,7 +416,7 @@ function buildCompSelect() {
   const o0 = document.createElement('option'); o0.value = ''; o0.textContent = t('allComp'); sel.appendChild(o0);
   Object.values(seen).sort((a, b) => (a[0] + a[1].toLowerCase()).localeCompare(b[0] + b[1].toLowerCase())).forEach(([p, c]) => {
     const o = document.createElement('option'); o.value = p + '|' + c;
-    o.textContent = t('platShort_' + p) + ' · ' + (p === 'XHS' ? '' : '@') + c; sel.appendChild(o);
+    o.textContent = t('platShort_' + p) + ' · ' + (p === 'IG' || p === 'TT' ? '@' : '') + c; sel.appendChild(o);
   });
   sel.value = [...sel.options].some(o => o.value === keep) ? keep : '';
 }
@@ -445,7 +446,7 @@ let dragRec = null;
 function renderPlatTabs() {
   const pool = platPool();
   const wrap = $('ptabs'); wrap.innerHTML = '';
-  [['', I('globe') + esc(t('allPlat'))], ...['IG', 'XHS', 'TT'].map(p => [p, pf(p) + esc(t('plat_' + p))])].forEach(([p, label]) => {
+  [['', I('globe') + esc(t('allPlat'))], ...['IG', 'XHS', 'TT', 'FB'].map(p => [p, pf(p) + esc(t('plat_' + p))])].forEach(([p, label]) => {
     const n = p ? pool.filter(d => d.plat === p).length : pool.length;
     const el = document.createElement('div');
     el.className = 'tab' + (curPlat === p ? ' on' : '');
@@ -486,6 +487,8 @@ const io = new IntersectionObserver(entries => {
         const f = document.createElement('iframe');
         f.src = el.dataset.plat === 'TT'
           ? 'https://www.tiktok.com/player/v1/' + pid + '?description=0&music_info=0&rel=0&native_context_menu=0'
+          : el.dataset.plat === 'FB'
+          ? 'https://www.facebook.com/plugins/' + (el.dataset.video ? 'video' : 'post') + '.php?href=' + encodeURIComponent(el.dataset.url) + '&show_text=false&width=500'
           : 'https://www.instagram.com/p/' + pid + '/embed/';
         f.loading = 'lazy'; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
         f.allowFullscreen = true;
@@ -514,6 +517,10 @@ async function setStatus(d, val) {
 }
 
 function media(d, typeIcon) {
+  if (d.plat === 'FB') {
+    return '<div class="embed" data-plat="FB" data-pid="' + esc(d.id) + '" data-url="' + esc(safeUrl(d.url)) + '"' + (d.video ? ' data-video="1"' : '')
+      + ' style="background:#fff"><div class="ph">' + I(typeIcon) + '</div></div>';
+  }
   if (d.plat === 'IG' || d.plat === 'TT') {
     return '<div class="embed" data-plat="' + d.plat + '" data-pid="' + esc(d.id) + '"' + (d.plat === 'TT' ? ' style="aspect-ratio:9/16;background:#000"' : '')
       + '><div class="ph">' + I(typeIcon) + '</div></div>';
@@ -549,7 +556,7 @@ function card(d, idx) {
   const lines = (d.caption || '').split('\n').map(l => l.trim()).filter(Boolean);
   const hook = lines[0] || '';
   const tr = d.transcript || '';
-  const xhs = d.plat === 'XHS', tt = d.plat === 'TT', social = xhs || tt;
+  const xhs = d.plat === 'XHS', tt = d.plat === 'TT', fb = d.plat === 'FB', social = xhs || tt;
   el.innerHTML = media(d, typeIcon) + `
     <div class="meta">
       <div class="row1">
@@ -565,12 +572,12 @@ function card(d, idx) {
       <div class="nums">
         <span class="num hot" title="${esc(t('tScore'))}">${I('flame')}<b>${d.score}</b></span>
         ${(d.x || 0) >= 2 ? '<span class="num x" title="' + esc(t('tX')) + '">' + I('trend') + '<b>×' + d.x + '</b></span>' : ''}
-        ${tt && d.views ? '<span class="num" title="' + esc(t('tViews')) + '">' + I('eye') + '<b>' + fmt(d.views) + '</b></span>' : ''}
+        ${(tt || d.plat === 'FB') && d.views ? '<span class="num" title="' + esc(t('tViews')) + '">' + I('eye') + '<b>' + fmt(d.views) + '</b></span>' : ''}
         <span class="num er" title="${esc(t('tEr'))}">${I('pct')}<b>${d.er}%</b></span>
         <span class="num" title="${esc(t('tLikes'))}">${I('heart')}<b>${d.likes > 0 ? fmt(d.likes) : esc(t('hidden'))}</b></span>
         <span class="num" title="${esc(t('tComments'))}">${I('msg')}<b>${fmt(d.comments)}</b></span>
         ${social ? '<span class="num col" title="' + esc(t('tCollects')) + '">' + I('bookmark') + '<b>' + fmt(d.collects) + '</b></span>' : ''}
-        ${social && d.shares ? '<span class="num" title="' + esc(t('tShares')) + '">' + I('share') + '<b>' + fmt(d.shares) + '</b></span>' : ''}
+        ${(social || fb) && d.shares ? '<span class="num" title="' + esc(t('tShares')) + '">' + I('share') + '<b>' + fmt(d.shares) + '</b></span>' : ''}
         <span class="num" title="${esc(t('tFollowers'))}">${I('users')}<b>${fmt(d.followers)}</b></span>
       </div>
       <div class="cap" onclick="this.classList.toggle('open')"></div>
@@ -599,7 +606,7 @@ function card(d, idx) {
     const NL = String.fromCharCode(10);
     const parts = [t('bfRef') + ' ' + who(d) + ' · ' + t('plat_' + d.plat) + ((d.x || 0) >= 2 ? t('bfAvg', { x: d.x }) : ''),
       '📊 🔥' + d.score + ' | ER ' + d.er + '% | ❤️ ' + (d.likes > 0 ? fmt(d.likes) : t('hidden')) +
-      (tt && d.views ? ' | ▶️ ' + fmt(d.views) : '') + ' | 💬 ' + fmt(d.comments) + (social ? ' | ⭐ ' + fmt(d.collects) + ' | ↗️ ' + fmt(d.shares) : '') + ' | 👥 ' + fmt(d.followers) + (ago ? ' | ' + ago : ''),
+      ((tt || fb) && d.views ? ' | ▶️ ' + fmt(d.views) : '') + (fb && d.shares ? ' | ↗️ ' + fmt(d.shares) : '') + ' | 💬 ' + fmt(d.comments) + (social ? ' | ⭐ ' + fmt(d.collects) + ' | ↗️ ' + fmt(d.shares) : '') + ' | 👥 ' + fmt(d.followers) + (ago ? ' | ' + ago : ''),
       '🔗 ' + d.url, '✍️ Hook: ' + hook];
     if (d.brk) parts.push(t('bfAi'), aiText(d.brk));
     if (tr) parts.push(t('bfTr'), tr);
