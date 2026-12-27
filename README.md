@@ -1,6 +1,6 @@
 # 📡 爆款雷达 · 网页版(不用碰终端)
 
-每周自动抓竞对 IG + 小红书 + TikTok 爆款 → 转录口播 → AI 拆解 → 生成可拖拽管理的 dashboard。
+每周自动抓竞对 IG + 小红书 + TikTok + Facebook 爆款 → 转录口播 → AI 拆解 → 生成可拖拽管理的 dashboard。
 
 **这个版本全程在网页上点鼠标就能装好,不用打任何指令。** 照下面 6 步走,约 20 分钟。
 
@@ -202,6 +202,15 @@ The dashboard now covers **Instagram** and **Xiaohongshu** (platform switch at t
 4. Actions → **Sync Content** → Run workflow(顺序:IG → 小红书 → TikTok,任一失败不影响其他)
 
 **须知 / Notes:** TikTok 视频在卡片里直接播放(官方 player);卡片多显示 **播放量 ▶️ / 收藏 / 分享**,排序可选「按 播放量」。入选判定时分享和收藏算进互动。
+
+---
+
+## 📘 加 Facebook / Add Facebook (FB)
+
+1. 跑过 `加竞对_零食品牌.sql` 或 `tiktok_upgrade.sql` 就有需要的栏位了 / columns come with either script
+2. `competitors` 表加行:`username` = 公开**专页链接** `https://www.facebook.com/专页名/`,`tracker` = `FB`,`active` ✅(个人号抓不到 / public Pages only)
+3. (可选)Variables:`FB_RESULTS_LIMIT` — 每个专页抓几篇(默认 30)
+4. 用 Apify 官方的 Facebook Pages Scraper(拿粉丝数)+ Posts Scraper(拿帖子),卡片里用 Facebook 官方 embed 播放
 
 ---
 

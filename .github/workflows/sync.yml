@@ -53,3 +53,12 @@ jobs:
           TIKTOK_DOWNLOAD_VIDEOS: ${{ vars.TIKTOK_DOWNLOAD_VIDEOS }}
           TIKTOK_INPUT_JSON: ${{ vars.TIKTOK_INPUT_JSON }}
         run: python sync_content.py
+      - name: Sync Facebook competitors
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          TRACKER: FB
+          FB_RESULTS_LIMIT: ${{ vars.FB_RESULTS_LIMIT }}
+          FB_POSTS_ACTOR: ${{ vars.FB_POSTS_ACTOR }}
+          FB_PAGES_ACTOR: ${{ vars.FB_PAGES_ACTOR }}
+        run: python sync_content.py

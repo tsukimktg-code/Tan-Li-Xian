@@ -25,10 +25,11 @@ CDN links let previously skipped videos transcribe); status / transcript /
 ai_breakdown are never in the payload, so worked rows are never clobbered.
 engagement_rate and viral_score are generated columns — never written.
 
-Trackers: "IG" (Instagram), "XHS" (Xiaohongshu / 小红书) and "TT" (TikTok).
-Run once per tracker -- the Sync Content workflow runs IG, then XHS, then TT.
+Trackers: "IG" (Instagram), "XHS" (Xiaohongshu / 小红书), "TT" (TikTok) and
+"FB" (Facebook pages). Run once per tracker -- the Sync Content workflow runs
+IG, then XHS, then TT, then FB.
 
-Env (required): TRACKER ("IG", "XHS" or "TT"), APIFY_TOKEN, SUPABASE_URL,
+Env (required): TRACKER ("IG", "XHS", "TT" or "FB"), APIFY_TOKEN, SUPABASE_URL,
                 SUPABASE_SERVICE_ROLE_KEY
 Env (tuning, all optional -- set as GitHub Actions *Variables*):
      MIN_ER (0.02)  MIN_COMMENTS (15)  MIN_ENGAGE (20)  OUTLIER_X (1.5)
@@ -45,6 +46,10 @@ Env (TT only, optional):
      TIKTOK_DOWNLOAD_VIDEOS (false) -- "true" stores the video so the voice-over
        can be transcribed; costs extra Apify credit
      TIKTOK_INPUT_JSON -- full actor input override; __USERS__ / __LIMIT__ replaced
+Env (FB only, optional):
+     FB_RESULTS_LIMIT (30) -- posts per page (costs $)
+     FB_POSTS_ACTOR (apify~facebook-posts-scraper)
+     FB_PAGES_ACTOR (apify~facebook-pages-scraper) -- follower counts
 """
 
 import json
@@ -323,7 +328,7 @@ def select_rows(by_comp, nofol, broken):
         rescued_total += rescued
         rows.extend(r["row"] for r in kept)
         note = f" · 超额截掉 {capped}" if capped else ""
-        label = recs[0]["row"]["competitor"] if TRACKER == "XHS" else "@" + recs[0]["row"]["competitor"]
+        label = recs[0]["row"]["competitor"] if TRACKER in ("XHS", "FB") else "@" + recs[0]["row"]["competitor"]
         print(f"  {label[:23]:<24}{len(recs):>5}{len(kept):>5}{rescued:>5}  "
               f"中位 {int(med)} 互动 · {recs[0]['row']['followers']:,} 粉{note}")
 
@@ -648,6 +653,136 @@ def sync_tt(token, today):
 
 
 # ---------------------------------------------------------------------------
+# Facebook pages (TRACKER=FB) — Apify's official Facebook scrapers.
+# The posts scraper has no follower count, so the pages scraper runs first
+# (one cheap record per page) to get followers for the engagement rate.
+# ---------------------------------------------------------------------------
+
+FB_RESULTS_LIMIT = _envi("FB_RESULTS_LIMIT", 30)   # posts per page (costs $)
+FB_POSTS_ACTOR = (os.environ.get("FB_POSTS_ACTOR") or "apify~facebook-posts-scraper").strip().replace("/", "~")
+FB_PAGES_ACTOR = (os.environ.get("FB_PAGES_ACTOR") or "apify~facebook-pages-scraper").strip().replace("/", "~")
+FB_PAGE_RE = re.compile(r"facebook\.com/(?:pg/)?([A-Za-z0-9_.\-]+)", re.I)
+
+
+def fb_slug(u):
+    m = FB_PAGE_RE.search(u or "")
+    return (m.group(1) if m else (u or "").strip().strip("/@")).lower()
+
+
+def fb_competitors():
+    """competitors.username for FB = page link or page name (facebook.com/<name>)."""
+    rows = sb("competitors?select=username&tracker=eq.FB&active=is.true")
+    out, seen = [], set()
+    for r in rows:
+        raw = (r.get("username") or "").strip()
+        slug = fb_slug(raw)
+        if not slug or slug in ("profile.php", "people", "groups", "watch", "reel", "share"):
+            print(f"  WARNING: skipping '{raw[:60]}' — use the public PAGE link, e.g. facebook.com/SuperRingOfficial")
+            continue
+        if slug not in seen:
+            seen.add(slug)
+            out.append(f"https://www.facebook.com/{slug}/")
+    return out
+
+
+def fb_to_rows(posts, followers, names, today):
+    from datetime import timedelta
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=DAYS_BACK)).date().isoformat()
+    by_comp, nofol, broken, old = {}, 0, 0, 0
+    for p in posts:
+        if not isinstance(p, dict):
+            continue
+        pid = str(_dig(p, "postId", "id") or "").strip()
+        url = _dig(p, "url", "topLevelUrl", "facebookUrl")
+        if not pid or not url or p.get("error"):
+            broken += 1
+            continue
+        slug = fb_slug(_dig(p, "inputUrl", "facebookUrl", "pageUrl", "user.profileUrl") or "")
+        if slug not in followers:   # profile URLs can be numeric ids — fall back to the page name
+            pn = str(_dig(p, "pageName", "user.name") or "").lower()
+            slug = next((k for k, t in names.items() if pn and pn in (k, t.lower())), slug)
+        fol = followers.get(slug, 0)
+        if not fol:
+            nofol += 1
+            continue
+        date = parse_date(_dig(p, "time", "timestamp", "date"))
+        if date and date < cutoff:
+            old += 1
+            continue
+        likes = cn_num(_dig(p, "likes", "reactionsCount", "topReactionsCount"))
+        comments = cn_num(_dig(p, "comments", "commentsCount"))
+        shares = cn_num(_dig(p, "shares", "sharesCount"))
+        views = cn_num(_dig(p, "viewsCount", "videoViewCount"))
+        media = p.get("media") or []
+        is_video = bool(views) or bool(_dig(p, "isVideo")) or any(
+            isinstance(m, dict) and ("video" in str(m.get("__typename", "")).lower() or m.get("video_url"))
+            for m in media)
+        ptype = "Video" if is_video else ("Carousel" if len(media) > 1 else "Image")
+        caption = str(_dig(p, "text", "message", "caption") or "")
+        by_comp.setdefault(slug, []).append({
+            "row": {
+                "post_id": "fb_" + pid,          # prefix keeps FB ids apart from TikTok's numeric ids
+                "tracker": "FB",
+                "competitor": names.get(slug) or slug,
+                "caption": caption[:5000],
+                "post_type": ptype,
+                "likes": likes,
+                "comments": comments,
+                "collects": 0,
+                "shares": shares,
+                "views": views,
+                "followers": fol,
+                "post_date": date,
+                "post_url": url,
+                "author_url": f"https://www.facebook.com/{slug}/",
+                "thumbnail_url": _dig(p, "media.0.thumbnail", "media.0.photo_image.uri", "full_picture") or None,
+                "video_url": None,
+                "hashtags": ", ".join(re.findall(r"#(\w+)", caption)),
+                "is_video": is_video,
+                "last_synced": today,
+            },
+            "eng": likes + comments + shares,
+            "er": (likes + comments + shares) / fol,
+            "comments": comments,
+            "score": (likes + comments * 3 + shares * 3) / fol * 100,
+        })
+    if old:
+        print(f"  {old} posts older than {DAYS_BACK} days skipped")
+    return select_rows(by_comp, nofol, broken)
+
+
+def sync_fb(token, today):
+    pages = fb_competitors()
+    if not pages:
+        print("No active FB competitors in Supabase — nothing to do.")
+        return []
+    print(f"[FB] {len(pages)} pages: {', '.join(fb_slug(u) for u in pages)}")
+    followers, names = {}, {}
+    try:
+        info = run_actor(token, FB_PAGES_ACTOR, {"startUrls": [{"url": u} for u in pages]}, "FB pages")
+        for it in info:
+            if not isinstance(it, dict):
+                continue
+            slug = fb_slug(_dig(it, "inputUrl", "pageUrl", "facebookUrl", "url") or "")
+            if slug:
+                followers[slug] = cn_num(_dig(it, "followers", "followersCount", "likes"))
+                names[slug] = str(_dig(it, "title", "pageName", "name") or slug)
+    except Exception as exc:
+        print(f"  WARNING: page follower lookup failed ({exc}) — posts will be skipped")
+    print(f"  followers: " + ", ".join(f"{k} {v:,}" for k, v in followers.items()))
+    posts = run_actor(token, FB_POSTS_ACTOR, {
+        "startUrls": [{"url": u} for u in pages],
+        "resultsLimit": FB_RESULTS_LIMIT,
+        "onlyPostsNewerThan": f"{DAYS_BACK} days",
+        "captionText": False,
+    }, "FB posts")
+    print(f"  scraped {len(posts)} posts")
+    if posts and isinstance(posts[0], dict):
+        print(f"  sample item keys: {', '.join(sorted(posts[0].keys())[:25])}")
+    return fb_to_rows(posts, followers, names, today)
+
+
+# ---------------------------------------------------------------------------
 # Cleanup (dashboard weight, not Supabase limits — free tier holds 500MB)
 # ---------------------------------------------------------------------------
 
@@ -681,12 +816,12 @@ def main():
         sys.exit(1)
 
     today = datetime.now(timezone.utc).date().isoformat()
-    if TRACKER in ("XHS", "TT"):
+    if TRACKER in ("XHS", "TT", "FB"):
+        actor = {"XHS": XHS_ACTOR, "TT": TIKTOK_ACTOR, "FB": FB_POSTS_ACTOR}[TRACKER]
         print(f"  filter: ER>={MIN_ER:.1%} OR comments>={MIN_COMMENTS} OR "
               f"engagements>={OUTLIER_X}x own median | floor {MIN_ENGAGE} | "
-              f"keep {TOP_N_PER_COMP}-{MAX_PER_COMP} per account | "
-              f"actor {XHS_ACTOR if TRACKER == 'XHS' else TIKTOK_ACTOR}")
-        rows = sync_xhs(token, today) if TRACKER == "XHS" else sync_tt(token, today)
+              f"keep {TOP_N_PER_COMP}-{MAX_PER_COMP} per account | actor {actor}")
+        rows = {"XHS": sync_xhs, "TT": sync_tt, "FB": sync_fb}[TRACKER](token, today)
         upsert(rows, today)
         try:
             cleanup()

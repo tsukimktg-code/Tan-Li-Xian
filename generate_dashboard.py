@@ -6,8 +6,8 @@ Pulls the posts table from Supabase and bakes a static dashboard into
 docs/index.html (radar) and docs/team.html (workbench) for GitHub Pages.
 
 - Light theme only. Bilingual UI: English / 中文 toggle (remembered per browser).
-- Platforms: Instagram ("IG"), Xiaohongshu / 小红书 ("XHS"), TikTok ("TT").
-- IG and TikTok videos play inline via the official embed players (never expire).
+- Platforms: Instagram ("IG"), Xiaohongshu / 小红书 ("XHS"), TikTok ("TT"), Facebook ("FB").
+- IG, TikTok and Facebook posts play inline via the official embed players.
   XHS has no public embed, so XHS cards show the cover and open the note.
 - Status writes go straight to Supabase from the browser using the anon key
   (baked into the page). RLS + a column-level grant limit anon to updating
@@ -35,7 +35,7 @@ BRAND = os.environ.get("BRAND") or "爆款雷达"
 SYNC_DAY = os.environ.get("SYNC_DAY") or "每周"
 SYNC_DAY_EN = os.environ.get("SYNC_DAY_EN") or (SYNC_DAY if SYNC_DAY.isascii() else "weekly")
 STATUSES = ["未处理", "拍摄中", "已处理", "跳过"]
-PLATFORMS = {"IG": "IG", "XHS": "XHS", "TT": "TT"}
+PLATFORMS = {"IG": "IG", "XHS": "XHS", "TT": "TT", "FB": "FB"}
 
 # comment-bait CTA patterns — require an explicit gated keyword:
 # 留言「X」 / 评论区扣X / comment "X" / comment WORD below / comment the word X / drop a comment / type "X"
@@ -84,6 +84,9 @@ def normalize(r):
     comp = r.get("competitor") or ""
     if plat == "XHS":
         url = r.get("post_url") or f"https://www.xiaohongshu.com/explore/{post_id}"
+        author = r.get("author_url") or ""
+    elif plat == "FB":
+        url = r.get("post_url") or ""
         author = r.get("author_url") or ""
     elif plat == "TT":
         url = r.get("post_url") or f"https://www.tiktok.com/@{comp}/video/{post_id}"
@@ -165,6 +168,7 @@ THEME_CSS = """
     line-height: 1.3; color: #fff; flex: none; }
   .pf.IG { background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af); }
   .pf.XHS { background: var(--xhs); }
+  .pf.FB { background: #1877f2; }
   .pf.TT { background: #111; box-shadow: inset 2px 0 0 #25f4ee, inset -2px 0 0 #fe2c55; }
 """
 
@@ -172,15 +176,15 @@ I18N_JS = r"""
 const I18N = {
   zh: {
     langBtn: 'EN', langTip: 'Switch to English',
-    plat_IG: 'Instagram', plat_XHS: '小红书', plat_TT: 'TikTok', platShort_IG: 'IG', platShort_XHS: '小红书', platShort_TT: 'TikTok',
+    plat_IG: 'Instagram', plat_XHS: '小红书', plat_TT: 'TikTok', plat_FB: 'Facebook', platShort_IG: 'IG', platShort_XHS: '小红书', platShort_TT: 'TikTok', platShort_FB: 'FB',
     st_未处理: '未处理', st_拍摄中: '拍摄中', st_已处理: '已处理', st_跳过: '跳过',
     search_ph: '搜文案 / hashtag / 账号', allPlat: '全部平台', allComp: '全部账号',
     sort_x: '按 爆款倍数 (vs 自家平均)', sort_score: '按 Viral Score', sort_er: '按 互动率',
-    sort_comments: '按 评论数', sort_likes: '按 点赞数', sort_views: '按 播放量 (TikTok)', sort_collects: '按 收藏数 (小红书/TikTok)', sort_date: '按 最新日期',
+    sort_comments: '按 评论数', sort_likes: '按 点赞数', sort_views: '按 播放量 (TikTok/FB)', sort_collects: '按 收藏数 (小红书/TikTok)', sort_date: '按 最新日期',
     videoOnly: '只看视频', team: '工作台', all: '全部', quick: '快筛',
     p_px: '真爆款 ×2+', p_pn: '近7天', p_ph: '黑马', p_pb: '引流帖', trends: '爆款热词',
     empty: '没有符合条件的帖子', more: '载入更多',
-    footer: '数据来源 Supabase · {sync}自动更新 · 状态更改即时同步全团队 · IG 和 TikTok 视频由官方 embed 播放 · 小红书点封面打开原帖',
+    footer: '数据来源 Supabase · {sync}自动更新 · 状态更改即时同步全团队 · IG、TikTok、Facebook 由官方 embed 播放 · 小红书点封面打开原帖',
     updated: '更新于 {t}', today: '今天', daysAgo: '{n}天前',
     bNew: '新帖', bHorse: '黑马', bBait: '引流', baitTip: '「留言XX」引流打法 — 评论被引流放大,漏斗设计值得学',
     hidden: '隐藏', dragTip: '拖到上方 tab 即可归类', status: '状态',
@@ -195,15 +199,15 @@ const I18N = {
   },
   en: {
     langBtn: '中文', langTip: '切换到中文',
-    plat_IG: 'Instagram', plat_XHS: 'Xiaohongshu', plat_TT: 'TikTok', platShort_IG: 'IG', platShort_XHS: 'XHS', platShort_TT: 'TikTok',
+    plat_IG: 'Instagram', plat_XHS: 'Xiaohongshu', plat_TT: 'TikTok', plat_FB: 'Facebook', platShort_IG: 'IG', platShort_XHS: 'XHS', platShort_TT: 'TikTok', platShort_FB: 'FB',
     st_未处理: 'To review', st_拍摄中: 'In production', st_已处理: 'Done', st_跳过: 'Skipped',
     search_ph: 'Search caption / hashtag / account', allPlat: 'All platforms', allComp: 'All accounts',
     sort_x: 'Sort: viral multiple (vs own avg)', sort_score: 'Sort: Viral Score', sort_er: 'Sort: engagement rate',
-    sort_comments: 'Sort: comments', sort_likes: 'Sort: likes', sort_views: 'Sort: views (TikTok)', sort_collects: 'Sort: saves (Xiaohongshu/TikTok)', sort_date: 'Sort: newest',
+    sort_comments: 'Sort: comments', sort_likes: 'Sort: likes', sort_views: 'Sort: views (TikTok/FB)', sort_collects: 'Sort: saves (Xiaohongshu/TikTok)', sort_date: 'Sort: newest',
     videoOnly: 'Videos only', team: 'Workbench', all: 'All', quick: 'Quick filters',
     p_px: 'True viral ×2+', p_pn: 'Last 7 days', p_ph: 'Dark horse', p_pb: 'Lead-gen posts', trends: 'Viral hashtags',
     empty: 'No posts match these filters', more: 'Load more',
-    footer: 'Data from Supabase · auto-updated {sync} · status changes sync to the whole team instantly · IG and TikTok videos play via their official embeds · click a Xiaohongshu cover to open the note',
+    footer: 'Data from Supabase · auto-updated {sync} · status changes sync to the whole team instantly · IG, TikTok and Facebook play via their official embeds · click a Xiaohongshu cover to open the note',
     updated: 'Updated {t}', today: 'today', daysAgo: '{n}d ago',
     bNew: 'New', bHorse: 'Dark horse', bBait: 'Lead-gen', baitTip: '"Comment X" lead-gen play — comments are amplified by the funnel; study the funnel design',
     hidden: 'hidden', dragTip: 'Drag onto a tab above to file it', status: 'Status',
@@ -513,7 +517,7 @@ const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(
 const I = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const safeUrl = u => /^https?:\\/\\//i.test(u || '') ? u : '#';
-const who = d => (d.plat === 'XHS' ? '' : '@') + d.competitor;
+const who = d => (d.plat === 'IG' || d.plat === 'TT' ? '@' : '') + d.competitor;
 const pf = p => '<span class="pf ' + p + '">' + esc(t('platShort_' + p)) + '</span>';
 const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
 const TRENDS = __TRENDS__;
@@ -544,7 +548,7 @@ function buildCompSelect() {
   const o0 = document.createElement('option'); o0.value = ''; o0.textContent = t('allComp'); sel.appendChild(o0);
   Object.values(seen).sort((a, b) => (a[0] + a[1].toLowerCase()).localeCompare(b[0] + b[1].toLowerCase())).forEach(([p, c]) => {
     const o = document.createElement('option'); o.value = p + '|' + c;
-    o.textContent = t('platShort_' + p) + ' · ' + (p === 'XHS' ? '' : '@') + c; sel.appendChild(o);
+    o.textContent = t('platShort_' + p) + ' · ' + (p === 'IG' || p === 'TT' ? '@' : '') + c; sel.appendChild(o);
   });
   sel.value = [...sel.options].some(o => o.value === keep) ? keep : '';
 }
@@ -574,7 +578,7 @@ let dragRec = null;
 function renderPlatTabs() {
   const pool = platPool();
   const wrap = $('ptabs'); wrap.innerHTML = '';
-  [['', I('globe') + esc(t('allPlat'))], ...['IG', 'XHS', 'TT'].map(p => [p, pf(p) + esc(t('plat_' + p))])].forEach(([p, label]) => {
+  [['', I('globe') + esc(t('allPlat'))], ...['IG', 'XHS', 'TT', 'FB'].map(p => [p, pf(p) + esc(t('plat_' + p))])].forEach(([p, label]) => {
     const n = p ? pool.filter(d => d.plat === p).length : pool.length;
     const el = document.createElement('div');
     el.className = 'tab' + (curPlat === p ? ' on' : '');
@@ -615,6 +619,8 @@ const io = new IntersectionObserver(entries => {
         const f = document.createElement('iframe');
         f.src = el.dataset.plat === 'TT'
           ? 'https://www.tiktok.com/player/v1/' + pid + '?description=0&music_info=0&rel=0&native_context_menu=0'
+          : el.dataset.plat === 'FB'
+          ? 'https://www.facebook.com/plugins/' + (el.dataset.video ? 'video' : 'post') + '.php?href=' + encodeURIComponent(el.dataset.url) + '&show_text=false&width=500'
           : 'https://www.instagram.com/p/' + pid + '/embed/';
         f.loading = 'lazy'; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
         f.allowFullscreen = true;
@@ -643,6 +649,10 @@ async function setStatus(d, val) {
 }
 
 function media(d, typeIcon) {
+  if (d.plat === 'FB') {
+    return '<div class="embed" data-plat="FB" data-pid="' + esc(d.id) + '" data-url="' + esc(safeUrl(d.url)) + '"' + (d.video ? ' data-video="1"' : '')
+      + ' style="background:#fff"><div class="ph">' + I(typeIcon) + '</div></div>';
+  }
   if (d.plat === 'IG' || d.plat === 'TT') {
     return '<div class="embed" data-plat="' + d.plat + '" data-pid="' + esc(d.id) + '"' + (d.plat === 'TT' ? ' style="aspect-ratio:9/16;background:#000"' : '')
       + '><div class="ph">' + I(typeIcon) + '</div></div>';
@@ -678,7 +688,7 @@ function card(d, idx) {
   const lines = (d.caption || '').split('\\n').map(l => l.trim()).filter(Boolean);
   const hook = lines[0] || '';
   const tr = d.transcript || '';
-  const xhs = d.plat === 'XHS', tt = d.plat === 'TT', social = xhs || tt;
+  const xhs = d.plat === 'XHS', tt = d.plat === 'TT', fb = d.plat === 'FB', social = xhs || tt;
   el.innerHTML = media(d, typeIcon) + `
     <div class="meta">
       <div class="row1">
@@ -694,12 +704,12 @@ function card(d, idx) {
       <div class="nums">
         <span class="num hot" title="${esc(t('tScore'))}">${I('flame')}<b>${d.score}</b></span>
         ${(d.x || 0) >= 2 ? '<span class="num x" title="' + esc(t('tX')) + '">' + I('trend') + '<b>×' + d.x + '</b></span>' : ''}
-        ${tt && d.views ? '<span class="num" title="' + esc(t('tViews')) + '">' + I('eye') + '<b>' + fmt(d.views) + '</b></span>' : ''}
+        ${(tt || d.plat === 'FB') && d.views ? '<span class="num" title="' + esc(t('tViews')) + '">' + I('eye') + '<b>' + fmt(d.views) + '</b></span>' : ''}
         <span class="num er" title="${esc(t('tEr'))}">${I('pct')}<b>${d.er}%</b></span>
         <span class="num" title="${esc(t('tLikes'))}">${I('heart')}<b>${d.likes > 0 ? fmt(d.likes) : esc(t('hidden'))}</b></span>
         <span class="num" title="${esc(t('tComments'))}">${I('msg')}<b>${fmt(d.comments)}</b></span>
         ${social ? '<span class="num col" title="' + esc(t('tCollects')) + '">' + I('bookmark') + '<b>' + fmt(d.collects) + '</b></span>' : ''}
-        ${social && d.shares ? '<span class="num" title="' + esc(t('tShares')) + '">' + I('share') + '<b>' + fmt(d.shares) + '</b></span>' : ''}
+        ${(social || fb) && d.shares ? '<span class="num" title="' + esc(t('tShares')) + '">' + I('share') + '<b>' + fmt(d.shares) + '</b></span>' : ''}
         <span class="num" title="${esc(t('tFollowers'))}">${I('users')}<b>${fmt(d.followers)}</b></span>
       </div>
       <div class="cap" onclick="this.classList.toggle('open')"></div>
@@ -728,7 +738,7 @@ function card(d, idx) {
     const NL = String.fromCharCode(10);
     const parts = [t('bfRef') + ' ' + who(d) + ' · ' + t('plat_' + d.plat) + ((d.x || 0) >= 2 ? t('bfAvg', { x: d.x }) : ''),
       '📊 🔥' + d.score + ' | ER ' + d.er + '% | ❤️ ' + (d.likes > 0 ? fmt(d.likes) : t('hidden')) +
-      (tt && d.views ? ' | ▶️ ' + fmt(d.views) : '') + ' | 💬 ' + fmt(d.comments) + (social ? ' | ⭐ ' + fmt(d.collects) + ' | ↗️ ' + fmt(d.shares) : '') + ' | 👥 ' + fmt(d.followers) + (ago ? ' | ' + ago : ''),
+      ((tt || fb) && d.views ? ' | ▶️ ' + fmt(d.views) : '') + (fb && d.shares ? ' | ↗️ ' + fmt(d.shares) : '') + ' | 💬 ' + fmt(d.comments) + (social ? ' | ⭐ ' + fmt(d.collects) + ' | ↗️ ' + fmt(d.shares) : '') + ' | 👥 ' + fmt(d.followers) + (ago ? ' | ' + ago : ''),
       '🔗 ' + d.url, '✍️ Hook: ' + hook];
     if (d.brk) parts.push(t('bfAi'), aiText(d.brk));
     if (tr) parts.push(t('bfTr'), tr);
@@ -1044,7 +1054,7 @@ const SOP = {
 zh: `
 <section><h3>__IC_flame__SOP-01 · Marketer 每周选题流程(周一,约30分钟)</h3><ol>
 <li>打开<b>爆款雷达</b>,点快筛「<b>真爆款 ×2+</b>」+「<b>近7天</b>」</li>
-<li>用顶部的平台切换分别看 <b>Instagram</b>、<b>小红书</b>、<b>TikTok</b>(各平台口味不同,分开挑)</li>
+<li>用顶部的平台切换分别看 <b>Instagram</b>、<b>小红书</b>、<b>TikTok</b>、<b>Facebook</b>(各平台口味不同,分开挑)</li>
 <li>看「爆款热词」确认本周主题方向(热词越多的主题越优先)</li>
 <li>挑 <b>3–5 条</b>适合改编的。标准:话题跟我们相关 / Hook 可复制 / 我们拍得出来</li>
 <li>每条点「<b>Brief</b>」复制 → 发到拍摄群</li>
@@ -1073,6 +1083,7 @@ zh: `
 <li><b>Instagram</b>:username 填账号名或 IG <b>主页</b>链接(带 ?igsh= 参数没关系;不要贴帖子链接),tracker 填 <code>IG</code></li>
 <li><b>小红书</b>:username 填博主<b>主页链接</b>(xiaohongshu.com/user/profile/…)或 24 位用户 ID,tracker 填 <code>XHS</code></li>
 <li><b>TikTok</b>:username 填 @账号名 或主页链接(tiktok.com/@…),tracker 填 <code>TT</code></li>
+<li><b>Facebook</b>:username 填公开<b>专页链接</b>(facebook.com/…),tracker 填 <code>FB</code>(个人号抓不到)</li>
 <li><b>Active</b>:打勾✅ — <b>没勾不会抓</b></li>
 <li>每周一自动生效;停止追踪 = 取消勾,不用删行</li></ol>
 <p>加账号的标准:跟我们领域相关 / 内容有爆款相 / 值得学。发现雷达里某账号长期没爆款,把它 Active 取消,腾出额度换新的。</p></section>
@@ -1090,7 +1101,7 @@ zh: `
 en: `
 <section><h3>__IC_flame__SOP-01 · Marketer weekly topic picking (Monday, ~30 min)</h3><ol>
 <li>Open the <b>Viral Radar</b> and turn on the quick filters "<b>True viral ×2+</b>" + "<b>Last 7 days</b>"</li>
-<li>Use the platform switch at the top to review <b>Instagram</b>, <b>Xiaohongshu</b> and <b>TikTok</b> separately (each audience behaves differently)</li>
+<li>Use the platform switch at the top to review <b>Instagram</b>, <b>Xiaohongshu</b>, <b>TikTok</b> and <b>Facebook</b> separately (each audience behaves differently)</li>
 <li>Check "Viral hashtags" to set this week's theme (the more a tag appears, the higher the priority)</li>
 <li>Pick <b>3–5 posts</b> worth adapting. Criteria: topic fits us / hook is reusable / we can actually shoot it</li>
 <li>Click "<b>Brief</b>" on each to copy it → send it to the shoot group</li>
@@ -1119,6 +1130,7 @@ en: `
 <li><b>Instagram</b>: username = the handle or the IG <b>profile</b> link (an ?igsh= tail is fine; not a post link), tracker = <code>IG</code></li>
 <li><b>Xiaohongshu</b>: username = the creator's <b>profile link</b> (xiaohongshu.com/user/profile/…) or the 24-character user ID, tracker = <code>XHS</code></li>
 <li><b>TikTok</b>: username = the @handle or the profile link (tiktok.com/@…), tracker = <code>TT</code></li>
+<li><b>Facebook</b>: username = the public <b>Page link</b> (facebook.com/…), tracker = <code>FB</code> (personal profiles can't be scraped)</li>
 <li><b>Active</b>: tick ✅ — <b>unticked accounts are not scraped</b></li>
 <li>Takes effect every Monday; to stop tracking, untick — no need to delete the row</li></ol>
 <p>Add accounts that are in our space, have viral potential and are worth learning from. If an account goes a long time without a viral post, untick it to free the budget for a new one.</p></section>
@@ -1146,7 +1158,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
 const safeUrl = u => /^https?:\\/\\//i.test(u || '') ? u : '#';
 const firstLine = c => ((c || '').split('\\n').map(l => l.trim()).filter(Boolean)[0] || t('noCap'));
-const who = d => (d.plat === 'XHS' ? '' : '@') + d.competitor;
+const who = d => (d.plat === 'IG' || d.plat === 'TT' ? '@' : '') + d.competitor;
 const pf = p => '<span class="pf ' + p + '">' + esc(t('platShort_' + p)) + '</span>';
 const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
@@ -1226,7 +1238,7 @@ async function setStatus(d, val) {
 
 // ---- 今日工作 / Today ----
 const pillBtn = (cls, icon, label) => '<button class="pill ' + cls + '">' + I(icon) + esc(label) + '</button>';
-const split = arr => ['IG', 'XHS', 'TT'].map(p => [p, arr.filter(d => d.plat === p).length]).filter(x => x[1])
+const split = arr => ['IG', 'XHS', 'TT', 'FB'].map(p => [p, arr.filter(d => d.plat === p).length]).filter(x => x[1])
   .map(([p, n]) => pf(p) + ' ' + n).join(' ');
 
 function renderWork() {
@@ -1260,7 +1272,7 @@ function renderWork() {
     r.innerHTML = '<span class="xb">×' + d.x + '</span>' + pf(d.plat)
       + '<a class="who2" href="' + esc(safeUrl(d.author || d.url)) + '" target="_blank" rel="noopener">' + esc(who(d)) + '</a>'
       + '<span class="hookline">' + esc(firstLine(d.caption))
-      + '<small>🔥' + d.score + ' · ER ' + d.er + '% · 💬' + fmt(d.comments) + (d.plat === 'TT' && d.views ? ' · ▶️' + fmt(d.views) : '') + (d.plat !== 'IG' ? ' · ⭐' + fmt(d.collects) : '') + '</small></span>'
+      + '<small>🔥' + d.score + ' · ER ' + d.er + '% · 💬' + fmt(d.comments) + (d.plat === 'TT' && d.views ? ' · ▶️' + fmt(d.views) : '') + (d.plat === 'XHS' || d.plat === 'TT' ? ' · ⭐' + fmt(d.collects) : '') + '</small></span>'
       + '<a class="pill" href="' + esc(safeUrl(d.url)) + '" target="_blank" rel="noopener">' + I('ext') + esc(t('orig')) + '</a>'
       + pillBtn('ok', 'video', t('pick')) + pillBtn('bad', 'x', t('skip'));
     const btns = r.querySelectorAll('button');
@@ -1405,7 +1417,7 @@ def build(rows):
         f.write(fill(HTML_TEMPLATE))
     print(f"\nWrote {OUT_PATH} with {len(unique)} posts "
           f"(IG {sum(p['plat'] == 'IG' for p in unique)}, XHS {sum(p['plat'] == 'XHS' for p in unique)}, "
-          f"TT {sum(p['plat'] == 'TT' for p in unique)}).")
+          f"TT {sum(p['plat'] == 'TT' for p in unique)}, FB {sum(p['plat'] == 'FB' for p in unique)}).")
 
     team_path = os.path.join(os.path.dirname(OUT_PATH), "team.html")
     with open(team_path, "w", encoding="utf-8") as f:
